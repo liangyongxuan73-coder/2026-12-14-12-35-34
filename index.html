@@ -1307,11 +1307,9 @@ const Video = {
   warm() {
     const cfg = this.pick();
     if (!this.el || !cfg.src) return;
-    const cached = cfg.src.charAt(0) === '#' ? (this._blobs && this._blobs[cfg.src]) : null;
-    if (cfg.src.charAt(0) === '#' && !cached) return;   // 还没解好，等 prefill / prebuffer
-    const u = cached || cfg.src;
-    if (this.el.getAttribute('src') !== u) {
-      try { this.el.setAttribute('src', u); this.el.load(); } catch (e) { /* 静默 */ }
+    if (cfg.src.charAt(0) === '#') return;      // 内嵌的统一在 prebuffer 挂载}
+    if (this.el.getAttribute('src') !== cfg.src) {
+      try { this.el.setAttribute('src', cfg.src); this.el.load(); } catch (e) { /* 静默 */ }
     }
     this.warmSrc = cfg.src;
   },
@@ -1338,7 +1336,7 @@ const Video = {
         this._blobs[key] = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
         this._filling = false;
         try { node.textContent = ''; } catch (e) { /* 静默 */ }
-        this.warm();                       // 解码完成立刻挂 src 预载元数据与首帧
+        if (this.armed) this.prebuffer();   // 已经在票根阶段就直接预载，否则等 -6s
       } catch (e) { this._filling = false; }
     };
     setTimeout(step, 0);
@@ -1400,7 +1398,11 @@ const Video = {
     }, 1600);
     this._wd2 = setTimeout(() => {
       if (!this.open || !this.el) return;
-      if (this.el.readyState === 0) this.showNote('这台设备暂时播不了内嵌视频 —— 轻触重试，或换 Safari / Chrome 打开');
+      if (this.el.readyState === 0) {
+        const s0 = (this.el.getAttribute('src') || '');
+        const diag = 'rs' + this.el.readyState + (this.el.error ? ' err' + this.el.error.code : '') + (s0.indexOf('blob:') === 0 ? ' blob' : ' file');
+        this.showNote('这台设备暂时播不了内嵌视频 —— 轻触重试，或换 Safari / Chrome 打开（' + diag + '）');
+      }
       else if (this.el.paused && !this.el.ended) this.playWithSound();
     }, 6000);
   },
@@ -1449,7 +1451,6 @@ const Video = {
     const u = this.url(cfg);
     if (!u) return;
     try {
-      if (this.el.getAttribute('src') === u && this.el.readyState >= 1) return;   // 已经预载好就别重来
       if (this.el.getAttribute('src') !== u) this.el.setAttribute('src', u);
       this.el.preload = 'auto';
       this.el.load();
