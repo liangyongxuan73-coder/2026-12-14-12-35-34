@@ -735,6 +735,7 @@ const CONFIG = {
 const VIDEO_CONFIG = {
   delayMs: 20000,          // 票根出现后计时（暂停 P 会冻结计时）
   fadeMs: 700,             // 浮层淡入时长
+  playbackRate: 1.25,      // 视频播放倍速：1 = 原速，1.25 = 快 25%（改这里即可）
   branchA: {
     key: 'declined',       // 分支 A：点过「先婉拒一下」（逃跑/提示过都算）
     title: '视频 1 · 婉拒分支',
@@ -1355,7 +1356,7 @@ const Video = {
       if (cfg.poster) this.el.setAttribute('poster', cfg.poster);
       try { this.el.load(); } catch (e) { /* 静默 */ }
     }
-    try { this.el.currentTime = 0; } catch (e) { /* 静默 */ }
+    try { this.el.currentTime = 0; this.el.playbackRate = VIDEO_CONFIG.playbackRate || 1; } catch (e) { /* 静默 */ }
     this.el.style.display = '';
     this.playWithSound();
     clearTimeout(this._loadT);
@@ -1442,7 +1443,7 @@ const Video = {
     if (!url) { this.showNote('视频解码失败 —— 轻触重试'); return; }
     if (!this.el) return;
     this.el.style.display = '';
-    try { this.el.setAttribute('src', url); this.el.load(); this.el.currentTime = 0; } catch (e) { /* 静默 */ }
+    try { this.el.setAttribute('src', url); this.el.load(); this.el.currentTime = 0; this.el.playbackRate = VIDEO_CONFIG.playbackRate || 1; } catch (e) { /* 静默 */ }
     this.muted = false;
     this.playWithSound();
   },
