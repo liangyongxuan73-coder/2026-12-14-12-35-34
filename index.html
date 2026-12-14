@@ -1230,7 +1230,7 @@ const Song = {
    ===================================================================== */
 const Video = {
   layer: null, el: null, note: null, hint: null, closeBtn: null,
-  open: false, armed: false, t: 0, primed: false, muted: false, warmSrc: '', prefetched: false,
+  open: false, armed: false, t: 0, primed: false, muted: false, warmSrc: '', prefetched: false, fileFallback: false,
   init() {
     if (this.el) return;
     this.layer = document.getElementById('videoLayer');
@@ -1267,9 +1267,11 @@ const Video = {
         const cfg = this.pick();
         const cur = this.el.getAttribute('src') || '';
         const fb = cfg.fallback || '';
-        if (cur.indexOf('blob:') === 0 && fb && cur !== fb) {   // 内嵌解码失败/播不了 → 走托管文件
-          try { this.el.setAttribute('src', fb); this.el.load(); this.el.currentTime = 0; this.playWithSound(); return; } catch (e) { /* 静默 */ }
+        if (!this.fileFallback && cur.indexOf('blob:') === 0 && fb && cur !== fb) {   // 内嵌播不了 → 掉头走托管文件（只切一次）
+          this.fileFallback = true;
+          try { this.el.setAttribute('src', fb); this.el.load(); this.playWithSound(); return; } catch (e) { /* 静默 */ }
         }
+        this.showLoad(false);
         this.showNote('视频加载失败 —— 轻触重试，或换 Safari / Chrome 打开');
       });
       if (this.note) this.note.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (this.open) this.retry(); });
@@ -1302,7 +1304,10 @@ const Video = {
       return '';
     }
   },
-  url(cfg) { return this.resolve(cfg.src) || cfg.fallback || ''; },
+  url(cfg) {
+    if (this.fileFallback && cfg.fallback) return cfg.fallback;
+    return this.resolve(cfg.src) || cfg.fallback || '';
+  },
   arm() {
     this.init();
     this.t = 0; this.armed = true;
@@ -1399,18 +1404,25 @@ const Video = {
     clearTimeout(this._wd1); clearTimeout(this._wd2);
     this._wd1 = setTimeout(() => {
       if (!this.open || !this.el) return;
-      if (this.el.readyState === 0) this.retry();                       // 连元数据都没来：重设 src 再来
-      else if (this.el.paused && !this.el.ended) this.playWithSound();   // 卡在暂停：再点一次
+      const cur = this.el.getAttribute('src') || '';
+      const cfg = this.pick();
+      if (this.el.readyState === 0) {
+        if (!this.fileFallback && cur.indexOf('blob:') === 0 && cfg.fallback) {   // blob 卡死 → 换托管文件
+          this.fileFallback = true;
+          try { this.el.setAttribute('src', cfg.fallback); this.el.load(); this.playWithSound(); } catch (e) { /* 静默 */ }
+        } else if (!this.el.error && !this.el.paused) { /* 正在加载中，别打扰 */ }
+        else this.playWithSound();
+      } else if (this.el.paused && !this.el.ended) this.playWithSound();
     }, 1600);
     this._wd2 = setTimeout(() => {
       if (!this.open || !this.el) return;
-      if (this.el.readyState === 0) {
+      if (this.el.readyState === 0 && this.el.networkState !== 2) {
         const s0 = (this.el.getAttribute('src') || '');
         const diag = 'rs' + this.el.readyState + (this.el.error ? ' err' + this.el.error.code : '') + (s0.indexOf('blob:') === 0 ? ' blob' : ' file');
         this.showNote('这台设备暂时播不了内嵌视频 —— 轻触重试，或换 Safari / Chrome 打开（' + diag + '）');
       }
       else if (this.el.paused && !this.el.ended) this.playWithSound();
-    }, 6000);
+    }, 10000);
   },
   playWithSound() {
     const v = this.el;
@@ -1464,6 +1476,7 @@ const Video = {
   },
   showNote(cfg) {
     if (this.el) { this.el.style.display = 'none'; }
+    this.showLoad(false);
     if (!this.note) return;
     if (typeof cfg === 'string') {
       this.note.innerHTML = '<b>播放出了点问题</b>' + cfg;
@@ -1477,8 +1490,8 @@ const Video = {
   retry() {
     const cfg = this.pick();
     if (this.note) this.note.classList.remove('is-on');
+    if (cfg.fallback && (this.fileFallback || (this.el && this.el.error))) this.fileFallback = true;
     let url = this.url(cfg);
-    if (this.el && this.el.error && cfg.fallback) url = cfg.fallback;
     if (!url) { this.showNote('视频解码失败 —— 轻触重试'); return; }
     if (!this.el) return;
     this.el.style.display = '';
