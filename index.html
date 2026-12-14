@@ -332,7 +332,7 @@ body.is-video .stage,body.is-video .fx,body.is-video .grain{filter:brightness(.3
   <div class="video-layer__load" id="videoLoad">正在加载视频…</div>
   <video class="video-layer__el" id="videoEl" playsinline webkit-playsinline="true" preload="metadata"></video>
   <div class="video-layer__note" id="videoNote"></div>
-  <div class="video-layer__hint" id="videoHint">[ 轻触开启声音 ]</div>
+  <div class="video-layer__hint" id="videoHint">[ 轻触播放 / 开启声音 ]</div>
 </div>
 
 <!-- 粒子层：pool = 节点池（nodeCap 258），fxTop = 星环 / 星芒等瞬时特效 -->
@@ -738,15 +738,15 @@ const VIDEO_CONFIG = {
   branchA: {
     key: 'declined',       // 分支 A：点过「先婉拒一下」（逃跑/提示过都算）
     title: '视频 1 · 婉拒分支',
-    src: '#video1B64',         // 页面内嵌（iPhone 15 版 720p / 35s）
-    fallback: 'assets/video1.mp4',
+    src: 'assets/video1.mp4',  // Gitee 国内直连托管（720p / 35s），不走内嵌 blob
+    fallback: '',
     poster: '',
   },
   branchB: {
     key: 'accepted',       // 分支 B：没点婉拒，直接「收下这张票根」
     title: '视频 1 · 收下分支',
-    src: '#video1B64',         // 与分支 A 共用视频 1（视频 2 已移除）
-    fallback: 'assets/video1.mp4',
+    src: 'assets/video1.mp4',  // 与分支 A 共用视频 1
+    fallback: '',
     poster: '',
   },
 };
@@ -1260,7 +1260,7 @@ const Video = {
         if (this.el.ended) { try { this.el.currentTime = 0; } catch (err) {} this.playWithSound(); return; }
         if (this.el.paused) this.playWithSound(); else this.el.pause();
       });
-      this.el.addEventListener('playing', () => { if (this.hint) this.hint.classList.remove('is-on'); this.showLoad(false); });
+      this.el.addEventListener('playing', () => { clearTimeout(this._tapT); if (this.hint) this.hint.classList.remove('is-on'); this.showLoad(false); });
       this.el.addEventListener('canplay', () => this.showLoad(false));
       this.el.addEventListener('waiting', () => this.showLoad(true));
       this.el.addEventListener('loadstart', () => this.showLoad(true));
@@ -1274,7 +1274,7 @@ const Video = {
           try { this.el.setAttribute('src', fb); this.el.load(); this.playWithSound(); return; } catch (e) { /* 静默 */ }
         }
         this.showLoad(false);
-        this.showNote(IS_IOS ? '内嵌视频加载失败 —— 轻触视频重试，不用联网' : '视频加载失败 —— 轻触重试，或换 Safari / Chrome 打开');
+        this.showNote('视频加载失败 —— 轻触此提示重试');
       });
       if (this.note) this.note.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (this.open) this.retry(); });
     }
@@ -1314,14 +1314,16 @@ const Video = {
   arm() {
     this.init();
     this.t = 0; this.armed = true;
-    this.prefill();
+    // 视频已改为 Gitee 托管 mp4，不再预解码内嵌 blob（省内存 / 省时间）
+    if (this.pick().src && this.pick().src.charAt(0) === '#') this.prefill();
     this.warm();
   },
   /* 预载当前分支倾向的视频（不播放），让 20 秒后起播更快 */
   warm() {
     const cfg = this.pick();
     if (!this.el || !cfg.src) return;
-    if (cfg.src.charAt(0) === '#') return;      // 内嵌的统一在 prebuffer 挂载}
+    if (cfg.src.charAt(0) === '#') return;      // 内嵌的统一在 prebuffer 挂载
+    if (IS_IOS) return;                          // iOS 不在浮层隐藏时挂外链，等 reveal 可见时加载这一次
     if (this.el.getAttribute('src') !== cfg.src) {
       try { this.el.setAttribute('src', cfg.src); this.el.load(); } catch (e) { /* 静默 */ }
     }
@@ -1376,7 +1378,7 @@ const Video = {
     if (!this.armed || this.open) return;
     this.t += dt;
     const left = VIDEO_CONFIG.delayMs - this.t * 1000;
-    if (left <= 6000 && !this.prefetched) { this.prefetched = true; this.prebuffer(); }
+    if (left <= 6000 && !this.prefetched && !IS_IOS) { this.prefetched = true; this.prebuffer(); }   // iOS 不在隐藏阶段挂 src，等 reveal 可见时一次性加载
     if (left <= 0) this.reveal();
   },
   reveal() {
@@ -1392,10 +1394,10 @@ const Video = {
     Song.suspend(true);
     Sound.suspend(true);
     const url = this.url(cfg);
-    if (!url) { this.showNote(IS_IOS ? '内嵌视频解码失败 —— 轻触此提示重试，不用联网' : cfg); return; }
+    if (!url) { this.showNote('视频尚未配置 —— 轻触此提示重试'); return; }
     if (this.note) this.note.classList.remove('is-on');
-    // iOS 上隐藏阶段挂的 blob 不会推进 readyState，浮层可见后必须重新 load 一次
-    if (this.el.getAttribute('src') !== url || IS_IOS) {
+    // 只在 src 真的变化时挂 + load 一次；iOS 上隐藏阶段不挂 src，所以这里就是唯一一次 load
+    if (this.el.getAttribute('src') !== url) {
       this.el.setAttribute('src', url);
       if (cfg.poster) this.el.setAttribute('poster', cfg.poster);
       try { this.el.load(); } catch (e) { /* 静默 */ }
@@ -1405,6 +1407,13 @@ const Video = {
     this.playWithSound();
     clearTimeout(this._loadT);
     this._loadT = setTimeout(() => { if (this.open && this.el && !this.el.paused) this.showLoad(false); }, 3000);
+    // iOS：3 秒内没真正开播就亮出「轻触播放」，给真实手势一个起播入口（iOS 自动播放策略很严）
+    if (IS_IOS) {
+      clearTimeout(this._tapT);
+      this._tapT = setTimeout(() => {
+        if (this.open && this.el && (this.el.paused || this.el.readyState < 2)) this.showHint();
+      }, 3000);
+    }
     clearTimeout(this._wd1); clearTimeout(this._wd2);
     this._wd1 = setTimeout(() => {
       if (!this.open || !this.el) return;
@@ -1412,9 +1421,9 @@ const Video = {
       const cfg = this.pick();
       if (this.el.readyState === 0) {
         if (IS_IOS) {
-          // iOS：内嵌 blob 是本地数据，绝不切外网。可见时重载一次再试，别碰 assets/
-          if (cur.indexOf('blob:') === 0) { try { this.el.load(); } catch (e) { /* 静默 */ } }
-          this.playWithSound();
+          // iOS：内嵌 blob 是本地数据，绝不切外网，也不重复 load（重复 load 会卡死）
+          // 只在确实暂停时才再试着播一次；还在加载就耐心等
+          if (this.el.paused && !this.el.error) this.playWithSound();
         } else if (!this.fileFallback && cur.indexOf('blob:') === 0 && cfg.fallback) {   // 非 iOS：blob 卡死 → 换托管文件
           this.fileFallback = true;
           try { this.el.setAttribute('src', cfg.fallback); this.el.load(); this.playWithSound(); } catch (e) { /* 静默 */ }
@@ -1428,7 +1437,7 @@ const Video = {
         const s0 = (this.el.getAttribute('src') || '');
         if (IS_IOS) {
           // 内嵌视频不该走外网；真解不出就明确告诉用户，不再偷偷切 assets/（那条路要 VPN）
-          this.showNote('内嵌视频还没加载好 —— 轻触下面的按钮重试一次（' + (this.el.error ? 'err' + this.el.error.code : 'rs0') + '）');
+          this.showNote('视频还没加载好 —— 轻触此提示重试一次（' + (this.el.error ? 'err' + this.el.error.code : 'rs0') + '）');
           this.el.style.display = '';
           return;
         }
@@ -1515,7 +1524,7 @@ const Video = {
   },
   close() {
     if (!this.open) return;
-    clearTimeout(this._wd1); clearTimeout(this._wd2);
+    clearTimeout(this._wd1); clearTimeout(this._wd2); clearTimeout(this._tapT);
     this.open = false;
     this.layer.classList.remove('is-on');
     this.layer.setAttribute('aria-hidden', 'true');
