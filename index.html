@@ -752,6 +752,8 @@ const VIDEO_CONFIG = {
 };
 
 const REDUCE = (function () { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } })();
+/* iPhone / iPad：内嵌 blob 就是本地数据，外网兜底在这边反而要 VPN —— 一律不自动切外网 */
+const IS_IOS = (function () { try { return /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -1267,12 +1269,12 @@ const Video = {
         const cfg = this.pick();
         const cur = this.el.getAttribute('src') || '';
         const fb = cfg.fallback || '';
-        if (!this.fileFallback && cur.indexOf('blob:') === 0 && fb && cur !== fb) {   // 内嵌播不了 → 掉头走托管文件（只切一次）
+        if (!IS_IOS && !this.fileFallback && cur.indexOf('blob:') === 0 && fb && cur !== fb) {   // 内嵌播不了 → 掉头走托管文件（非 iOS 才切）
           this.fileFallback = true;
           try { this.el.setAttribute('src', fb); this.el.load(); this.playWithSound(); return; } catch (e) { /* 静默 */ }
         }
         this.showLoad(false);
-        this.showNote('视频加载失败 —— 轻触重试，或换 Safari / Chrome 打开');
+        this.showNote(IS_IOS ? '内嵌视频加载失败 —— 轻触视频重试，不用联网' : '视频加载失败 —— 轻触重试，或换 Safari / Chrome 打开');
       });
       if (this.note) this.note.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (this.open) this.retry(); });
     }
@@ -1305,6 +1307,7 @@ const Video = {
     }
   },
   url(cfg) {
+    if (IS_IOS) return this.resolve(cfg.src) || '';   // iPhone/iPad：内嵌 blob 是本地数据，绝不退回外网文件
     if (this.fileFallback && cfg.fallback) return cfg.fallback;
     return this.resolve(cfg.src) || cfg.fallback || '';
   },
@@ -1347,7 +1350,7 @@ const Video = {
         this._blobs[key] = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
         this._filling = false;
         try { node.textContent = ''; } catch (e) { /* 静默 */ }
-        if (this.armed) this.prebuffer();   // 已经在票根阶段就直接预载，否则等 -6s
+        if (this.armed && !IS_IOS) this.prebuffer();   // iOS 不在隐藏阶段挂 src（会卡 readyState），留给 reveal 可见时再挂
       } catch (e) { this._filling = false; }
     };
     setTimeout(step, 0);
@@ -1389,9 +1392,10 @@ const Video = {
     Song.suspend(true);
     Sound.suspend(true);
     const url = this.url(cfg);
-    if (!url) { this.showNote(cfg); return; }
+    if (!url) { this.showNote(IS_IOS ? '内嵌视频解码失败 —— 轻触此提示重试，不用联网' : cfg); return; }
     if (this.note) this.note.classList.remove('is-on');
-    if (this.el.getAttribute('src') !== url) {
+    // iOS 上隐藏阶段挂的 blob 不会推进 readyState，浮层可见后必须重新 load 一次
+    if (this.el.getAttribute('src') !== url || IS_IOS) {
       this.el.setAttribute('src', url);
       if (cfg.poster) this.el.setAttribute('poster', cfg.poster);
       try { this.el.load(); } catch (e) { /* 静默 */ }
@@ -1407,17 +1411,27 @@ const Video = {
       const cur = this.el.getAttribute('src') || '';
       const cfg = this.pick();
       if (this.el.readyState === 0) {
-        if (!this.fileFallback && cur.indexOf('blob:') === 0 && cfg.fallback) {   // blob 卡死 → 换托管文件
+        if (IS_IOS) {
+          // iOS：内嵌 blob 是本地数据，绝不切外网。可见时重载一次再试，别碰 assets/
+          if (cur.indexOf('blob:') === 0) { try { this.el.load(); } catch (e) { /* 静默 */ } }
+          this.playWithSound();
+        } else if (!this.fileFallback && cur.indexOf('blob:') === 0 && cfg.fallback) {   // 非 iOS：blob 卡死 → 换托管文件
           this.fileFallback = true;
           try { this.el.setAttribute('src', cfg.fallback); this.el.load(); this.playWithSound(); } catch (e) { /* 静默 */ }
         } else if (!this.el.error && !this.el.paused) { /* 正在加载中，别打扰 */ }
         else this.playWithSound();
       } else if (this.el.paused && !this.el.ended) this.playWithSound();
-    }, 1600);
+    }, IS_IOS ? 2600 : 1600);
     this._wd2 = setTimeout(() => {
       if (!this.open || !this.el) return;
       if (this.el.readyState === 0 && this.el.networkState !== 2) {
         const s0 = (this.el.getAttribute('src') || '');
+        if (IS_IOS) {
+          // 内嵌视频不该走外网；真解不出就明确告诉用户，不再偷偷切 assets/（那条路要 VPN）
+          this.showNote('内嵌视频还没加载好 —— 轻触下面的按钮重试一次（' + (this.el.error ? 'err' + this.el.error.code : 'rs0') + '）');
+          this.el.style.display = '';
+          return;
+        }
         const diag = 'rs' + this.el.readyState + (this.el.error ? ' err' + this.el.error.code : '') + (s0.indexOf('blob:') === 0 ? ' blob' : ' file');
         this.showNote('这台设备暂时播不了内嵌视频 —— 轻触重试，或换 Safari / Chrome 打开（' + diag + '）');
       }
@@ -1490,7 +1504,7 @@ const Video = {
   retry() {
     const cfg = this.pick();
     if (this.note) this.note.classList.remove('is-on');
-    if (cfg.fallback && (this.fileFallback || (this.el && this.el.error))) this.fileFallback = true;
+    if (!IS_IOS && cfg.fallback && (this.fileFallback || (this.el && this.el.error))) this.fileFallback = true;
     let url = this.url(cfg);
     if (!url) { this.showNote('视频解码失败 —— 轻触重试'); return; }
     if (!this.el) return;
