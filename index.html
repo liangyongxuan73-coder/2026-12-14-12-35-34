@@ -983,7 +983,7 @@ const Music = {
     }
     if (!this.ensure()) return;
     const M = CONFIG.music;
-    this.started = true; this.on = true; this.loops = 0; this.cursor = 0;
+    this.started = true; this.on = true; this.loops = 0; this.cursor = 0; this.primed = true;
     this.nextBeat = ctx.currentTime + M.delay;
     try {
       const g = this.gain.gain;
@@ -1112,11 +1112,16 @@ const Song = {
     try {
       const node = document.getElementById(src.slice(1));
       if (!node) return '';
-      const b64 = node.textContent.replace(/\s+/g, '');
-      const bin = atob(b64);
-      const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      this._blob = URL.createObjectURL(new Blob([buf], { type: mime || 'audio/mp4' }));
+      const raw = node.textContent || '';
+      const b64 = /\s/.test(raw) ? raw.replace(/\s+/g, '') : raw;
+      const CH = 1048576, parts = [];
+      for (let i = 0; i < b64.length; i += CH) {
+        const bin = atob(b64.slice(i, i + CH));
+        const u8 = new Uint8Array(bin.length);
+        for (let j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j);
+        parts.push(u8);
+      }
+      this._blob = URL.createObjectURL(new Blob(parts, { type: mime || 'audio/mp4' }));
       return this._blob;
     } catch (e) { return ''; }
   },
@@ -1159,7 +1164,7 @@ const Song = {
   /* iOS / 微信解锁：静音播放 0.01s 再暂停，之后非手势 play() 才被允许 */
   prime() {
     this.init();
-    if (this.primed || this.failed || !this.el) return;
+    if (this.primed || this.failed || this.playing || !this.el) return;
     if (!Sound.ctx) return;
     this.attach();
     const el = this.el;
@@ -1251,7 +1256,17 @@ const Video = {
       this.el.addEventListener('canplay', () => this.showLoad(false));
       this.el.addEventListener('waiting', () => this.showLoad(true));
       this.el.addEventListener('loadstart', () => this.showLoad(true));
-      this.el.addEventListener('error', () => { if (this.open) this.showNote('视频加载失败 —— 检查 VIDEO_CONFIG 里的文件/链接是否可访问'); });
+      this.el.addEventListener('error', () => {
+        if (!this.open) return;
+        const cfg = this.pick();
+        const cur = this.el.getAttribute('src') || '';
+        const fb = cfg.fallback || '';
+        if (cur.indexOf('blob:') === 0 && fb && cur !== fb) {   // 内嵌解码失败/播不了 → 走托管文件
+          try { this.el.setAttribute('src', fb); this.el.load(); this.el.currentTime = 0; this.playWithSound(); return; } catch (e) { /* 静默 */ }
+        }
+        this.showNote('视频加载失败 —— 轻触重试，或换 Safari / Chrome 打开');
+      });
+      if (this.note) this.note.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (this.open) this.retry(); });
     }
   },
   pick() { return state.branch === 'declined' ? VIDEO_CONFIG.branchA : VIDEO_CONFIG.branchB; },
@@ -1263,14 +1278,23 @@ const Video = {
     try {
       const node = document.getElementById(src.slice(1));
       if (!node) return '';
-      const b64 = node.textContent.replace(/\s+/g, '');
-      const bin = atob(b64);
-      const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([buf], { type: mime || 'video/mp4' }));
+      const raw = node.textContent || '';
+      const b64 = /\s/.test(raw) ? raw.replace(/\s+/g, '') : raw;
+      const CH = 1048576, parts = [];                 // 1MB 一块，峰值内存从 ~150MB 降到 ~30MB
+      for (let i = 0; i < b64.length; i += CH) {
+        const bin = atob(b64.slice(i, i + CH));
+        const u8 = new Uint8Array(bin.length);
+        for (let j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j);
+        parts.push(u8);
+      }
+      const url = URL.createObjectURL(new Blob(parts, { type: mime || 'video/mp4' }));
       this._blobs[src] = url;
+      try { node.textContent = ''; } catch (e) { /* 静默 */ }   // 释放原文
       return url;
-    } catch (e) { return ''; }
+    } catch (e) {
+      // 解不出来（内存不足等）→ 退回外部托管文件
+      return '';
+    }
   },
   url(cfg) { return this.resolve(cfg.src) || cfg.fallback || ''; },
   arm() {
@@ -1297,7 +1321,10 @@ const Video = {
       const was = this.el.muted;
       this.el.muted = true;
       const p = this.el.play();
-      const done = () => { try { this.el.pause(); this.el.currentTime = 0; this.el.muted = was; } catch (e) {} };
+      const done = () => {
+        if (this.open) { try { this.el.muted = false; this.el.play(); } catch (e) {} return; }   // 已开播就别动它
+        try { this.el.pause(); this.el.currentTime = 0; this.el.muted = was; } catch (e) {}
+      };
       if (p && p.then) p.then(() => { this.primed = true; done(); }).catch(() => {});
       else { this.primed = true; done(); }
     } catch (e) { /* 静默 */ }
@@ -1334,6 +1361,17 @@ const Video = {
     this.playWithSound();
     clearTimeout(this._loadT);
     this._loadT = setTimeout(() => { if (this.open && this.el && !this.el.paused) this.showLoad(false); }, 3000);
+    clearTimeout(this._wd1); clearTimeout(this._wd2);
+    this._wd1 = setTimeout(() => {
+      if (!this.open || !this.el) return;
+      if (this.el.readyState === 0) this.retry();                       // 连元数据都没来：重设 src 再来
+      else if (this.el.paused && !this.el.ended) this.playWithSound();   // 卡在暂停：再点一次
+    }, 1600);
+    this._wd2 = setTimeout(() => {
+      if (!this.open || !this.el) return;
+      if (this.el.readyState === 0) this.showNote('这台设备暂时播不了内嵌视频 —— 轻触重试，或换 Safari / Chrome 打开');
+      else if (this.el.paused && !this.el.ended) this.playWithSound();
+    }, 6000);
   },
   playWithSound() {
     const v = this.el;
@@ -1387,14 +1425,31 @@ const Video = {
   },
   showNote(cfg) {
     if (this.el) { this.el.style.display = 'none'; }
-    if (this.note) {
+    if (!this.note) return;
+    if (typeof cfg === 'string') {
+      this.note.innerHTML = '<b>播放出了点问题</b>' + cfg;
+    } else {
       const field = cfg === VIDEO_CONFIG.branchA ? 'branchA' : 'branchB';
       this.note.innerHTML = '<b>' + cfg.title + '</b>尚未配置视频 —— 把文件/链接填进<br>VIDEO_CONFIG.' + field + '.src';
-      this.note.classList.add('is-on');
     }
+    this.note.classList.add('is-on');
+  },
+  /* 重新解码 / 重设 src 再播一次 */
+  retry() {
+    const cfg = this.pick();
+    if (this.note) this.note.classList.remove('is-on');
+    let url = this.url(cfg);
+    if (this.el && this.el.error && cfg.fallback) url = cfg.fallback;
+    if (!url) { this.showNote('视频解码失败 —— 轻触重试'); return; }
+    if (!this.el) return;
+    this.el.style.display = '';
+    try { this.el.setAttribute('src', url); this.el.load(); this.el.currentTime = 0; } catch (e) { /* 静默 */ }
+    this.muted = false;
+    this.playWithSound();
   },
   close() {
     if (!this.open) return;
+    clearTimeout(this._wd1); clearTimeout(this._wd2);
     this.open = false;
     this.layer.classList.remove('is-on');
     this.layer.setAttribute('aria-hidden', 'true');
@@ -2085,6 +2140,7 @@ function zoneOf(t) {
   return 'sky';
 }
 document.addEventListener('pointerdown', (e) => {
+  if (Video.open) return;                              // 视频浮层打开时，页面不再响应点击
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, moved: false, fired: false };
   if (state.stage >= 2 && !state.paused && zoneOf(e.target) === 'sky') {
@@ -2100,6 +2156,8 @@ document.addEventListener('pointermove', (e) => {
 document.addEventListener('pointercancel', () => { clearTimeout(pressTimer); down = null; });
 document.addEventListener('pointerup', (e) => {
   clearTimeout(pressTimer);
+  if (Video.open) { down = null; return; }           // 浮层内交互由浮层自己处理，别把背景音唤醒
+
   if (!down || e.pointerId !== down.id) return;
   const d = down; down = null;
   if (d.fired || d.moved || performance.now() - d.t > 700) return;
