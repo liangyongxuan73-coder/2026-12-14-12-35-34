@@ -735,7 +735,7 @@ const CONFIG = {
 const VIDEO_CONFIG = {
   delayMs: 20000,          // 票根出现后计时（暂停 P 会冻结计时）
   fadeMs: 700,             // 浮层淡入时长
-  playbackRate: 1.25,      // 视频播放倍速：1 = 原速，1.25 = 快 25%（改这里即可）
+  playbackRate: 1,         // 视频播放倍速：1 = 原速（想快进可改 1.25 / 1.5）
   branchA: {
     key: 'declined',       // 分支 A：点过「先婉拒一下」（逃跑/提示过都算）
     title: '视频 1 · 婉拒分支',
@@ -1300,17 +1300,48 @@ const Video = {
   arm() {
     this.init();
     this.t = 0; this.armed = true;
+    this.prefill();
     this.warm();
   },
   /* 预载当前分支倾向的视频（不播放），让 20 秒后起播更快 */
   warm() {
     const cfg = this.pick();
     if (!this.el || !cfg.src) return;
-    if (cfg.src.charAt(0) === '#') return;      // 内嵌的不预热，等 -6s
-    if (this.el.getAttribute('src') !== cfg.src) {
-      try { this.el.setAttribute('src', cfg.src); this.el.load(); } catch (e) { /* 静默 */ }
+    const cached = cfg.src.charAt(0) === '#' ? (this._blobs && this._blobs[cfg.src]) : null;
+    if (cfg.src.charAt(0) === '#' && !cached) return;   // 还没解好，等 prefill / prebuffer
+    const u = cached || cfg.src;
+    if (this.el.getAttribute('src') !== u) {
+      try { this.el.setAttribute('src', u); this.el.load(); } catch (e) { /* 静默 */ }
     }
     this.warmSrc = cfg.src;
+  },
+  /* 空闲时把内嵌视频分片解码成 Blob（每片 512KB，不卡 UI），页面一进来就在后台干 */
+  prefill() {
+    const key = '#video1B64';
+    if (this._filling || (this._blobs && this._blobs[key])) return;
+    const node = document.getElementById('video1B64');
+    if (!node || !window.atob) return;
+    const raw = node.textContent || '';
+    const b64 = /\s/.test(raw) ? raw.replace(/\s+/g, '') : raw;
+    const CH = 524288, parts = [];
+    let i = 0;
+    this._filling = true;
+    const step = () => {
+      try {
+        const end = Math.min(i + CH, b64.length);
+        const bin = atob(b64.slice(i, end));
+        const u8 = new Uint8Array(bin.length);
+        for (let j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j);
+        parts.push(u8); i = end;
+        if (i < b64.length) { setTimeout(step, 0); return; }
+        this._blobs = this._blobs || {};
+        this._blobs[key] = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+        this._filling = false;
+        try { node.textContent = ''; } catch (e) { /* 静默 */ }
+        this.warm();                       // 解码完成立刻挂 src 预载元数据与首帧
+      } catch (e) { this._filling = false; }
+    };
+    setTimeout(step, 0);
   },
   /* 用户点击时顺手做一次静音试播（iOS 解锁），只在有素材且已就绪时做 */
   prime() {
@@ -1418,6 +1449,7 @@ const Video = {
     const u = this.url(cfg);
     if (!u) return;
     try {
+      if (this.el.getAttribute('src') === u && this.el.readyState >= 1) return;   // 已经预载好就别重来
       if (this.el.getAttribute('src') !== u) this.el.setAttribute('src', u);
       this.el.preload = 'auto';
       this.el.load();
@@ -1953,6 +1985,7 @@ function startShow() {
   introEl.classList.add('is-out');
   Music.start();
   setTimeout(() => { if (Song.prefetch) Song.prefetch(); }, 1200);
+  setTimeout(() => { if (Video.prefill) Video.prefill(); }, 1500);
   setScene(0);
   schedule(0.7, () => spawnPigConstellation(window.innerWidth / 2, window.innerHeight * 0.42, {}));
   const T = CONFIG.timing;
