@@ -1173,7 +1173,7 @@ const Song = {
       el.muted = true;
       const p = el.play();
       const done = () => { try { el.pause(); el.currentTime = 0; el.muted = was; } catch (e) {} };
-      if (p && p.then) p.then(() => { this.primed = true; done(); }).catch(() => { this.failed = true; });
+      if (p && p.then) p.then(() => { this.primed = true; done(); }).catch(() => { /* 试播没成功也不判死，等 Stage3 手势再试 */ });
       else { this.primed = true; done(); }
     } catch (e) { this.failed = true; }
   },
@@ -1187,13 +1187,19 @@ const Song = {
       el.muted = !!Sound.muted;
       if (el.currentTime > 0.2 && !this.playing) el.currentTime = 0;
       const p = el.play();
-      if (p && p.catch) p.catch(() => { this.failed = true; this.playing = false; if (onFail) onFail(); });
+      if (p && p.catch) p.catch(() => { this.playing = false; if (onFail) onFail(); });   // 被自动播放策略拦下：不判死，等下一次手势重试
       this.playing = true;
       const g = this.gain.gain;
       g.cancelScheduledValues(ctx.currentTime);
       g.setValueAtTime(0.0001, ctx.currentTime);
       g.exponentialRampToValueAtTime(S.gain, ctx.currentTime + S.fadeIn);
     } catch (e) { this.failed = true; this.playing = false; if (onFail) onFail(); }
+  },
+  /* 在用户手势里再试一次（安卓 / iOS 禁止非手势带声播放时的补救） */
+  tryStart() {
+    if (this.playing || this.failed || !this.el) return false;
+    this.start();
+    return this.playing;
   },
   suspend(v) {
     const el = this.el;
@@ -2032,6 +2038,7 @@ function claim() {
   declineBtn.style.pointerEvents = 'none';
   setTimeout(() => { declineBtn.style.display = 'none'; }, 260);
   revealCalendar();
+  if (!Song.playing && !Song.failed && Song.el && Song.tryStart()) Music.fadeTo(1.0);
   Sound.stamp(); triggerHaptic(CONFIG.haptic.stamp); bounce(ticketEl);
   schedule(0.35, () => {
     const r = ticketEl.getBoundingClientRect();
@@ -2198,6 +2205,9 @@ document.addEventListener('pointerup', (e) => {
   Sound.unlock();
   Song.prime();
   Video.prime();
+  if (state.stage >= 3 && !Video.open && !Song.playing && !Song.failed && Song.el) {
+    if (Song.tryStart()) Music.fadeTo(1.0);   // 之前被自动播放拦下 → 借这次手势播《Someday》，生日歌让位
+  }
   const zone = zoneOf(e.target);
   if (zone === 'hud') return;                       // HUD 按钮自己处理
   if (state.stage === 1) { startShow(); return; }
