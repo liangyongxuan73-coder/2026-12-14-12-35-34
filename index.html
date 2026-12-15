@@ -2077,24 +2077,34 @@ function pickDodge(dir) {
   const card = cardEl.getBoundingClientRect();
   const r = declineBtn.getBoundingClientRect();
   const base = { x: r.left - state.dx, y: r.top - state.dy, w: r.width, h: r.height };
-  const pad = 12;
+  const pad = 8;
   const minX = card.left + pad - base.x, maxX = card.right - pad - base.x - base.w;
   const minY = card.top + pad - base.y, maxY = card.bottom - pad - base.y - base.h;
-  const blocks = [].concat(
-    textLineRects($('.ticket__top')), textLineRects($('.ticket__eyebrow')), textLineRects($('.ticket__main')),
-    [claimBtn.getBoundingClientRect()]
+  const claim = claimBtn.getBoundingClientRect();
+  const textBlocks = [].concat(
+    textLineRects($('.ticket__top')), textLineRects($('.ticket__eyebrow')), textLineRects($('.ticket__main'))
   );
+  /* 活动范围放大：按钮在票根右下角，主要往上窜（最多可上移约 130px）。
+     横向受「收下」按钮与卡片右缘夹住，仅做小幅左右微调。
+     两轮选点：先试不压文字的大位移；都不行就只避开「收下」按钮，允许短暂盖住文字。
+     无论哪轮都 clamp 在卡片内，绝不越界、绝不盖住「收下」。 */
   const cands = [
-    [dir * -34, -46], [dir * 46, -52], [dir * 20, -30], [dir * 8, -16], [dir * -18, 16]
+    [dir * 2, -96], [dir * 5, -112], [dir * 3, -76],
+    [dir * 4, -124], [dir * 1, -56], [dir * 5, -88]
   ];
-  const start = state.declineCount === 1 ? 0 : 1;   // 第一次向左上窜，第二次向右上窜
-  for (let k = 0; k < cands.length; k++) {
-    const ci = (start + k) % cands.length;
-    const nx = clamp(cands[ci][0], minX, maxX), ny = clamp(cands[ci][1], minY, maxY);
-    const box = { left: base.x + nx, top: base.y + ny, right: base.x + nx + base.w, bottom: base.y + ny + base.h };
-    if (!blocks.some((b) => overlap(box, b, 4))) return { x: nx, y: ny };
-  }
-  return { x: clamp(dir * 20, minX, maxX), y: clamp(-18, minY, maxY) };
+  const start = state.declineCount === 1 ? 0 : 1;   // 第一次/第二次从不同候选起挑
+  const tryRound = (blocks) => {
+    for (let k = 0; k < cands.length; k++) {
+      const ci = (start + k) % cands.length;
+      const nx = clamp(cands[ci][0], minX, maxX), ny = clamp(cands[ci][1], minY, maxY);
+      const box = { left: base.x + nx, top: base.y + ny, right: base.x + nx + base.w, bottom: base.y + ny + base.h };
+      if (!blocks.some((b) => overlap(box, b, 4))) return { x: nx, y: ny };
+    }
+    return null;
+  };
+  const spot = tryRound(textBlocks.concat([claim])) || tryRound([claim]);
+  if (spot) return spot;
+  return { x: clamp(dir * 4, minX, maxX), y: clamp(-104, minY, maxY) };
 }
 function lockDecline() {
   state.declineDisabled = true;
