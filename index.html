@@ -1461,19 +1461,21 @@ const Video = {
     if (!el) return;
     el.classList.toggle('is-on', !!(v && this.open));
   },
-  /* 距播放 6 秒时提前拉流（metadata 不占流量，这里才真正下载） */
+  /* 预载当前分支视频（页面一加载就调用；同一 src 已在加载时不重复 load） */
   prebuffer() {
     const cfg = this.pick();
     if (!this.el) return;
     const u = this.url(cfg);
     if (!u) return;
     try {
+      if (this.el.getAttribute('src') === u && this.el.readyState >= 1) { this.prefetched = true; return; }
       if (this.el.getAttribute('src') !== u) this.el.setAttribute('src', u);
       this.el.preload = 'auto';
       this.el.load();
+      this.prefetched = true;
     } catch (e) { /* 静默 */ }
   },
-  /* 兼容 startShow 1.5s 的预载调用（旧名 prefill）；iOS 不在隐藏阶段挂 src */
+  /* 预载入口（页面加载 / startShow / 切换分支时调用）；iOS 不在隐藏阶段挂 src */
   prefill() {
     this.init();
     if (IS_IOS) return;
@@ -2135,6 +2137,7 @@ function dodgeDecline(e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
   if (state.stamped || state.declineDisabled) return;
   if (state.branch !== 'declined') state.branch = 'declined';
+  if (Video.prefill) Video.prefill();   // 分支切到婉拒 → 立刻改预载 video1
   state.declineCount++;
   if (state.declineCount >= 3) { Sound.spark(); lockDecline(); return; }
   const dir = state.declineCount === 1 ? (Math.random() < 0.5 ? -1 : 1) : -state.lastDir;
@@ -2288,6 +2291,7 @@ function resetAll() {
   Song.stop();
   Video.reset();
   state.branch = '';
+  if (Video.prefill) Video.prefill();   // 重播后也立刻重新缓存默认分支视频
   document.body.classList.remove('is-ticketed');
   subtitlesEl.classList.remove('is-quipping');
   fireworks.forEach((fw) => { fw.parts.forEach(freeNode); if (fw.head) freeNode(fw.head); if (fw.el) freeNode({ el: fw.el }); });
@@ -2322,6 +2326,7 @@ document.addEventListener('keydown', (e) => {
 /* =====================================================================
    主循环
    ===================================================================== */
+Video.prefill();          // 页面一打开就开始缓存默认分支视频（非 iOS）
 setScene(0);
 let last = performance.now();
 function frame(now) {
