@@ -184,6 +184,8 @@ body{
 .is-ticketed .subtitles{gap:7px}
 .is-ticketed .sub.is-on{opacity:.55}
 .is-ticketed .sub.is-on.is-past{opacity:.26}
+/* 票根展开时，矮屏上按比例略收紧剧场（保持圆形，不拉成椭圆） */
+.is-ticketed .theater{width:clamp(84px,14vh,100px);height:clamp(84px,14vh,100px)}
 .sub{margin:0;opacity:0;transform:translateY(10px);font:400 15px/1.75 var(--serif);letter-spacing:.08em;color:var(--moon);
   text-shadow:0 0 14px rgba(247,227,175,.25),0 1px 3px rgba(0,0,0,.6);transition:opacity .9s ease,transform .9s ease}
 .sub small{display:block;margin-top:3px;font:400 8.5px/1.4 var(--mono);letter-spacing:.18em;color:rgba(255,253,247,.4);text-transform:uppercase}
@@ -297,13 +299,14 @@ body{
   font:400 10px/1 var(--sans);letter-spacing:.22em;color:rgba(247,227,175,.55);opacity:0;pointer-events:none;transition:opacity .3s}
 .video-layer__load.is-on{opacity:1}
 .video-layer__el{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center center;background:#000;border-radius:0;display:block;z-index:1}
-.video-layer__fs{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:132px;z-index:8;
-  padding:7px 11px;border-radius:999px;border:1px solid rgba(247,227,175,.34);background:rgba(11,16,33,.62);
+.video-controls{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right, 0px) + 14px);z-index:8;
+  display:flex;align-items:center;gap:8px}
+.video-controls .video-layer__fs,.video-controls .video-layer__close{position:static;top:auto;right:auto}
+.video-layer__fs{padding:7px 11px;border-radius:999px;border:1px solid rgba(247,227,175,.34);background:rgba(11,16,33,.62);
   color:rgba(255,253,247,.78);font:500 10px/1 var(--sans);letter-spacing:.1em;cursor:pointer;
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .video-layer__fs:active{transform:scale(.96);opacity:.8}
-.video-layer__close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:8;
-  padding:7px 12px;border-radius:999px;border:1px solid rgba(247,227,175,.4);background:rgba(11,16,33,.62);
+.video-layer__close{padding:7px 12px;border-radius:999px;border:1px solid rgba(247,227,175,.4);background:rgba(11,16,33,.62);
   color:rgba(255,253,247,.88);font:500 10px/1 var(--sans);letter-spacing:.13em;cursor:pointer;
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .25s,transform .25s}
 .video-layer__close:active{transform:scale(.96);opacity:.8}
@@ -327,8 +330,10 @@ body.is-video .stage,body.is-video .fx,body.is-video .grain{filter:brightness(.3
 <div class="vignette"></div>
 
 <div class="video-layer" id="videoLayer" aria-hidden="true">
-  <button class="video-layer__fs" id="videoFs" type="button">全屏</button>
-  <button class="video-layer__close" id="videoClose" type="button">收起 / 返回票根</button>
+  <div class="video-controls">
+    <button class="video-layer__fs" id="videoFs" type="button">全屏</button>
+    <button class="video-layer__close" id="videoClose" type="button">收起 / 返回票根</button>
+  </div>
   <div class="video-layer__load" id="videoLoad">正在加载视频…</div>
   <video class="video-layer__el" id="videoEl" playsinline webkit-playsinline="true" preload="metadata"></video>
   <div class="video-layer__note" id="videoNote"></div>
@@ -431,7 +436,7 @@ body.is-video .stage,body.is-video .fx,body.is-video .grain{filter:brightness(.3
             <path class="ln faint" d="M14.2 15.4v11M16.5 13.4v15M18.8 15.4v11M11.4 21h10.2"/>
           </g>
           <g class="s1-shuttle">
-            <path class="ln faint trail" d="M16.5 8.6V5"/>
+            <path class="ln faint s1-trail" d="M16.5 8.6V5"/>
             <path class="feather" d="M12.6 11.6L16.5 17.6L20.4 11.6L18.4 8.4H14.6Z"/>
             <circle class="cork" cx="16.5" cy="17.8" r="1.7"/>
           </g>
@@ -643,7 +648,6 @@ const CONFIG = {
     scaleMin: 0.65, scaleMax: 0.95,   // 随机缩放
     tiltMax: 18,               // 随机歪头 ±deg
     gatherMs: 420,             // 从点击处汇聚成猪
-    holdMs: 850,               // 点阵定格时长（含一次眨眼）
     blinkAt: 380, blinkMs: 220,
     colors: ['gold', 'coral', 'lav'],  // 主色交替：香槟金 / 暮光粉橘 / 薰衣草紫
     specialEvery: 5,           // 每 N 次点击 → 双层星芒迷你小猪 + 弹幕
@@ -1123,6 +1127,7 @@ const Song = {
         parts.push(u8);
       }
       this._blob = URL.createObjectURL(new Blob(parts, { type: mime || 'audio/mp4' }));
+      try { node.textContent = ''; } catch (e) { /* 静默 */ }   // 释放 4MB 内联 base64 文本
       return this._blob;
     } catch (e) { return ''; }
   },
@@ -1199,6 +1204,7 @@ const Song = {
   /* 在用户手势里再试一次（安卓 / iOS 禁止非手势带声播放时的补救） */
   tryStart() {
     if (this.playing || this.failed || !this.el) return false;
+    if (Sound && Sound.muted) return false;   // 静音状态下不拉起专属曲
     this.start();
     return this.playing;
   },
@@ -1466,6 +1472,12 @@ const Video = {
       this.el.preload = 'auto';
       this.el.load();
     } catch (e) { /* 静默 */ }
+  },
+  /* 兼容 startShow 1.5s 的预载调用（旧名 prefill）；iOS 不在隐藏阶段挂 src */
+  prefill() {
+    this.init();
+    if (IS_IOS) return;
+    this.prebuffer();
   },
   showNote(cfg) {
     if (this.el) { this.el.style.display = 'none'; }
@@ -2151,6 +2163,9 @@ function resetTicketEggs() {
   calendarEl.setAttribute('aria-hidden', 'true');
 }
 declineBtn.addEventListener('pointerdown', dodgeDecline);
+declineBtn.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') dodgeDecline(e);
+});
 declineBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
 declineBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -2236,7 +2251,6 @@ document.addEventListener('pointerup', (e) => {
   if (!state.paused) spawnTapBurst(e.clientX, e.clientY);
 });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('visibilitychange', () => { try { if (document.hidden) { if (Sound.ctx && Sound.ctx.state === 'running') { Sound.suspend(true); Sound._hiddenPause = true; } } else if (Sound._hiddenPause) { Sound._hiddenPause = false; if (!state.paused) Sound.suspend(false); } } catch (e) { /* 静默 */ } });
 document.addEventListener('touchmove', (e) => { if (e.target && e.target.closest && e.target.closest('.ticket.is-in')) return; e.preventDefault(); }, { passive: false });
 document.addEventListener('visibilitychange', () => {
   try {
@@ -2268,6 +2282,7 @@ function resetAll() {
   state.timeline.length = 0;
   state.elapsed = 0; state.tapCount = 0; state.stage = 1; state.stamped = false; state.quipIndex = 0;
   setPaused(false);
+  Sound.unlock();            // 统一在恢复播放后拉起音频上下文，避免卡在 suspended
   Music.stop();
   clearTimeout(songTimer);
   Song.stop();
