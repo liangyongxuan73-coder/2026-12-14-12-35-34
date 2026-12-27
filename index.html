@@ -1470,7 +1470,7 @@ const Video = {
         if (this.el.ended) { try { this.el.currentTime = 0; } catch (err) {} this.playWithSound(); return; }
         if (this.el.paused) this.playWithSound(); else this.el.pause();
       });
-      this.el.addEventListener('playing', () => { clearTimeout(this._tapT); if (this.hint) this.hint.classList.remove('is-on'); this.showLoad(false); });
+      this.el.addEventListener('playing', () => { clearTimeout(this._tapT); if (!this.el.muted && this.hint) this.hint.classList.remove('is-on'); this.showLoad(false); if (!this.el.muted) this.duck(); });
       this.el.addEventListener('canplay', () => this.showLoad(false));
       this.el.addEventListener('waiting', () => this.showLoad(true));
       this.el.addEventListener('loadstart', () => this.showLoad(true));
@@ -1561,6 +1561,14 @@ const Video = {
     if (left <= 6000 && !this.prefetched && !IS_IOS) { this.prefetched = true; this.prebuffer(); }   // iOS 不在隐藏阶段挂 src，等 reveal 可见时一次性加载
     if (left <= 0) this.reveal();
   },
+  /* 视频真的出画面并带声播放的那一刻，才让背景让位：停《Someday》+ 挂起 Web Audio（BGM/烟花音效）；
+     静音自动播放（iOS 被拦）时不算，歌继续放着，等用户轻触开启声音后再让位 */
+  duck() {
+    if (this._ducked) return;
+    this._ducked = true;
+    Song.suspend(true);
+    Sound.suspend(true);
+  },
   reveal() {
     if (this.open) return;
     this.init();
@@ -1570,9 +1578,7 @@ const Video = {
     this.layer.classList.add('is-on');
     this.layer.setAttribute('aria-hidden', 'false');
     if (this.hint) this.hint.classList.remove('is-on');
-    // 背景让位：Web Audio 整条挂起（BGM+烟花音效静音），专属曲暂停
-    Song.suspend(true);
-    Sound.suspend(true);
+    // 让位交给 duck()：等视频真的出画面（playing）才掐《Someday》——加载/淡入这段时间歌继续唱，不留空白
     const url = this.url(cfg);
     if (!url) { this.showNote('视频尚未配置 —— 轻触此提示重试'); return; }
     if (this.note) this.note.classList.remove('is-on');
@@ -1658,6 +1664,7 @@ const Video = {
       if (p && p.catch) p.catch(() => { this.muted = true; v.muted = true; this.showHint(); });
     } catch (e) { /* 静默 */ }
     if (this.hint) this.hint.classList.remove('is-on');
+    this.duck();                                  // 开启声音的同时让《Someday》让位
   },
   showHint() { if (this.hint) this.hint.classList.add('is-on'); },
   showLoad(v) {
@@ -1719,11 +1726,12 @@ const Video = {
     document.body.classList.remove('is-video');
     if (this.el) { try { this.el.pause(); } catch (e) { /* 静默 */ } }
     if (this.hint) this.hint.classList.remove('is-on');
+    this._ducked = false;
     if (!state.paused) { Sound.suspend(false); Song.suspend(false); }
   },
   reset() {
     this.t = 0; this.armed = false; this.primed = false; this.muted = false; this.prefetched = false;
-    this.fileFallback = false; this.warmSrc = '';
+    this.fileFallback = false; this.warmSrc = ''; this._ducked = false;
     this.open = false;
     if (this.layer) { this.layer.classList.remove('is-on'); this.layer.setAttribute('aria-hidden', 'true'); }
     document.body.classList.remove('is-video');
@@ -2488,7 +2496,7 @@ function setPaused(v) {
   pauseBtn.setAttribute('aria-pressed', String(v));
   document.body.classList.toggle('is-paused', v);
   Sound.suspend(v);
-  Song.suspend(v);
+  Song.suspend(v || !!(Video && Video._ducked));   // 视频正在放（已让位）时，P 恢复也不要把 Someday 拉回来叠音
   if (Video.open && Video.el) { try { if (v) Video.el.pause(); else Video.playWithSound(); } catch (e) { /* 静默 */ } }
 }
 function resetAll() {
