@@ -1531,11 +1531,26 @@ const Video = {
     const cfg = this.pick();
     if (!this.el || !cfg.src) return;
     if (cfg.src.charAt(0) === '#') return;      // 内嵌的统一在 prebuffer 挂载
-    if (IS_IOS) return;                          // iOS 不在浮层隐藏时挂外链，等 reveal 可见时加载这一次
+    if (IS_IOS) { this.warmFetch(cfg); return; } // iOS 不在浮层隐藏时挂 src（会卡 readyState），改用 fetch 预热 HTTP 缓存
     if (this.el.getAttribute('src') !== cfg.src) {
       try { this.el.setAttribute('src', cfg.src); this.el.load(); } catch (e) { /* 静默 */ }
     }
     this.warmSrc = cfg.src;
+  },
+  /* iOS 专用预热：不碰 <video src>，用 fetch 把整段视频拉进 HTTP 缓存；
+     浮层出来时 <video> 按同一个 URL 加载即可命中缓存，省掉等网络的时间 */
+  warmFetch(cfg) {
+    const u = cfg && cfg.src;
+    if (!u || u.charAt(0) === '#' || typeof fetch !== 'function') return;
+    this._fetched = this._fetched || {};
+    if (this._fetched[u]) return;
+    this._fetched[u] = 1;
+    try {
+      fetch(u, { cache: 'force-cache' }).then((r) => {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.arrayBuffer();
+      }).catch(() => { delete this._fetched[u]; });   // 失败放开，下次入口还能再试
+    } catch (e) { delete this._fetched[u]; }
   },
   /* 用户点击时顺手做一次静音试播（iOS 解锁），只在有素材且已就绪时做 */
   prime() {
@@ -1686,10 +1701,10 @@ const Video = {
       this.prefetched = true;
     } catch (e) { /* 静默 */ }
   },
-  /* 预载入口（页面加载 / startShow / 切换分支时调用）；iOS 不在隐藏阶段挂 src */
+  /* 预载入口（页面加载 / startShow / 切换分支时调用）：非 iOS 直接挂 <video> 预拉；iOS 不挂 src，改用 fetch 预热缓存 */
   prefill() {
     this.init();
-    if (IS_IOS) return;
+    if (IS_IOS) { this.warmFetch(this.pick()); return; }
     this.prebuffer();
   },
   showNote(cfg) {
@@ -2544,7 +2559,7 @@ document.addEventListener('keydown', (e) => {
 /* =====================================================================
    主循环
    ===================================================================== */
-Video.prefill();          // 页面一打开就开始缓存默认分支视频（非 iOS）
+Video.prefill();          // 页面一打开就开始缓存默认分支视频（非 iOS 挂 <video> 预拉；iOS 用 fetch 预热 HTTP 缓存）
 setScene(0);
 let last = performance.now();
 function frame(now) {
