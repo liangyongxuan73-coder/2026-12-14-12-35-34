@@ -109,58 +109,91 @@ body{
 .theater svg{position:relative;width:100%;height:100%;overflow:visible}
 .pig-scene{opacity:0;transform:scale(.9);transform-origin:50px 50px;transform-box:view-box;
   transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1.25);pointer-events:none}
-.pig-scene.is-active{opacity:1;transform:scale(1);filter:drop-shadow(0 0 2.5px rgba(247,227,175,.5))}
+.pig-scene.is-active{opacity:1;transform:scale(1);filter:drop-shadow(0 0 3px rgba(247,227,175,.45)) drop-shadow(0 0 11px rgba(244,162,140,.16))}
 .pig-scene:not(.is-active) *{animation-play-state:paused}
 .theater.pop svg{animation:theaterPop .45s cubic-bezier(.2,1.5,.4,1)}
-/* 线性发光笔触 + IP 特征（松垂耳 / 大凸眼 / 大鼻头 / 短爪） */
+/* 线性发光笔触 + IP 特征（松垂耳 / 大凸眼 / 大鼻头 / 短爪）—— 2.0 画风：渐变体积 + 高光 + 腮红 + 落地影 */
 .ln{fill:none;stroke:var(--gold);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .coral{stroke:var(--coral)}.lav{stroke:var(--lav)}.moon{stroke:var(--moon)}
-.dim{opacity:.45}.faint{opacity:.32;stroke-width:.9}
+.dim{opacity:.45}.faint{opacity:.4;stroke-width:1.05}
 .dot{fill:var(--gold);stroke:none}
-.body-fill{fill:#3A2A33}.head-fill{fill:#46333B}.ear-fill{fill:#41303A}.snout-fill{fill:#7A4E57}.pink-fill{fill:url(#gPigBody)}
-.snout-fill{fill:rgba(255,196,180,.34)}
-.eye{fill:rgba(255,253,247,.94);stroke:var(--gold);stroke-width:1.5}
-.pupil{fill:#0B1021;stroke:none}
+.body-fill{fill:url(#gBody)}.head-fill{fill:url(#gHead)}.ear-fill{fill:url(#gEar)}.snout-fill{fill:url(#gSnout)}
+.eye{fill:url(#gEye);stroke:var(--gold);stroke-width:1.5}
+.pupil{fill:#22131e;stroke:none}
 .glint{fill:#FFFDF7;stroke:none}
-.nostril{fill:#0B1021;stroke:none;opacity:.9}
+.glint.sm{opacity:.9}
+.nostril{fill:#3a1e2a;stroke:none}
+.blush{fill:#F4A28C;stroke:none;opacity:.3}
+.inner-ear{fill:#F4A28C;stroke:none;opacity:.32}
+.sc-shadow{fill:#060a16;opacity:.55}
+.belly-shine{fill:#FFFDF7;stroke:none;opacity:.08}
+.head-shine{fill:#FFFDF7;stroke:none;opacity:.1}
+.snout-shine{fill:none;stroke:#FFFDF7;stroke-width:1;stroke-linecap:round;opacity:.5}
 .hoof{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round}
-.hoof-dot{fill:var(--gold);stroke:none;opacity:.85}
+.hoof-dot{fill:var(--gold);stroke:none;opacity:.9}
 .drool{fill:var(--lav);stroke:none;opacity:.85}
-.cloud-fill{fill:rgba(197,180,227,.14)}
-.meat{fill:rgba(244,162,140,.55);stroke:none}
-.cork{fill:var(--moon);stroke:none}
-.feather{fill:rgba(255,253,247,.28);stroke:var(--moon);stroke-width:1;stroke-linejoin:round}
+.cloud-fill{fill:rgba(197,180,227,.16)}
+.meat{fill:url(#gMeat);stroke:rgba(247,227,175,.55);stroke-width:.7}
+.cork{fill:url(#gMeat);stroke:rgba(247,227,175,.5);stroke-width:.6}
+.feather{fill:rgba(255,253,247,.3);stroke:var(--moon);stroke-width:.9;stroke-linejoin:round;stroke-opacity:.85}
+.coat{fill:url(#gCoat);stroke:rgba(247,227,175,.9);stroke-width:1.7;stroke-linejoin:round}
+.lapel{fill:#FFFDF7;fill-opacity:.5;stroke:rgba(247,227,175,.75);stroke-width:.9;stroke-linejoin:round}
+.btn{fill:var(--gold);stroke:none;opacity:.85}
+.rack-fill{fill:rgba(247,227,175,.08);stroke:none}
+.rack-str{stroke:var(--gold);stroke-width:.55;opacity:.5;fill:none}
+.flask-liquid{fill:url(#gFlame);fill-opacity:.8;stroke:none}
+.glass-shine{fill:none;stroke:#FFFDF7;stroke-width:.9;stroke-linecap:round;opacity:.7}
+.tv-body{fill:rgba(11,16,33,.72)}
+.s3-play{fill:var(--gold);stroke:none}
+.mug-fill{fill:rgba(244,162,140,.22)}
+.coffee{fill:#6e4030;stroke:none}
+.car-body{fill:url(#gCar);stroke:var(--gold);stroke-width:1.9;stroke-linejoin:round}
+.car-shine{fill:none;stroke:#FFFDF7;stroke-width:1.2;stroke-linecap:round;opacity:.4}
+.lamp-outer{fill:url(#gLamp);stroke:none}
+.lamp-inner{fill:#FFF3CE;stroke:var(--gold);stroke-width:1.1}
+.grille{fill:rgba(11,16,33,.55);stroke:var(--gold);stroke-width:1;stroke-linejoin:round}
+.scarf{fill:url(#gScarf);stroke:rgba(247,227,175,.8);stroke-width:.9;stroke-linejoin:round}
+.road{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;opacity:.4;stroke-dasharray:5 7}
+.speed{fill:none;stroke:var(--gold);stroke-width:.9;stroke-linecap:round;opacity:.55}
+.star4{fill:var(--gold);stroke:none}
 .theater__label{margin-top:7px;font:500 9px/1.4 var(--sans);letter-spacing:.2em;color:rgba(255,253,247,.5);white-space:nowrap;transition:opacity .25s}
 .theater__label.swap{opacity:0}
 
 /* SCENE 01 · 挥拍 */
-.s1-arm{transform-origin:33px 53px;transform-box:view-box;animation:s1Swing 1.6s ease-in-out infinite}
+.s1-arm{transform-origin:34px 53px;transform-box:view-box;animation:s1Swing 1.6s ease-in-out infinite}
 .s1-shuttle{transform-origin:16.5px 17.8px;transform-box:view-box;animation:s1Bounce 1.6s cubic-bezier(.45,0,.55,1) infinite}
 .s1-trail{animation:s1Trail 1.6s ease-in-out infinite}
 /* SCENE 02 · 风味质检（白大褂） */
-.coat{fill:rgba(255,253,247,.82);stroke:rgba(247,227,175,.85);stroke-width:1.6;stroke-linejoin:round}
-.s2-flask{transform-origin:83px 32px;transform-box:view-box;animation:s2Shake 1.8s ease-in-out infinite}
-.s2-liquid{transform-origin:83px 49px;transform-box:view-box;animation:s2Liquid 1.8s ease-in-out infinite}
+.s2-flask{transform-origin:83px 33px;transform-box:view-box;animation:s2Shake 1.8s ease-in-out infinite}
+.s2-liquid{transform-origin:83px 48px;transform-box:view-box;animation:s2Liquid 1.8s ease-in-out infinite}
 .bubble{animation:s2Bubble 2.1s ease-out infinite}
 .b2{animation-delay:.7s}.b3{animation-delay:1.3s}
 /* SCENE 03 · 追剧 */
 .s3-glow{animation:s3Flicker 2.6s linear infinite}
 .s3-beam{animation:s3Beam 2.6s ease-in-out infinite}
-.s3-play{fill:rgba(247,227,175,.92);stroke:none}
 .s3-ear{transform-origin:42px 19px;transform-box:view-box;animation:s3Ear 1.9s ease-in-out infinite}
 /* SCENE 04 · 夜猫子 */
-.lid{stroke-width:2.6;opacity:.9}
+.lid{stroke-width:2.4;opacity:.92}
 .s4-pig{transform-origin:52px 92px;transform-box:view-box;animation:s4Sway 2.8s ease-in-out infinite}
+.moonGlow{animation:s4Moon 3.6s ease-in-out infinite}
 .steam{animation:s4Steam 2.4s ease-out infinite}.st2{animation-delay:1.2s}
 .zz{font:italic 7.5px var(--serif);fill:var(--gold);transform-box:view-box}
 .z1{transform-origin:66px 12px;animation:s4ZZ 2.6s ease-out infinite}
 .z2{transform-origin:72px 5px;animation:s4ZZ 2.6s ease-out .9s infinite}
 /* SCENE 05 · 干饭 */
-.s5-cheek{transform-origin:49px 39px;transform-box:view-box;animation:s5Chew .5s ease-in-out infinite}
-.s5-mouth{transform-origin:51px 50.6px;transform-box:view-box;animation:s5Mouth .5s ease-in-out infinite}
+.s5-cheek{transform-origin:49.5px 39.6px;transform-box:view-box;animation:s5Chew .5s ease-in-out infinite}
+.s5-mouth{transform-origin:50.5px 50.4px;transform-box:view-box;animation:s5Mouth .5s ease-in-out infinite}
 .s5-star{fill:var(--gold);stroke:none;transform-box:view-box}
-.st-a{transform-origin:24px 34px;animation:s5Twinkle 1.6s ease-in-out infinite}
-.st-b{transform-origin:86px 18px;animation:s5Twinkle 1.6s ease-in-out .5s infinite}
+.st-a{transform-origin:23.5px 31px;animation:s5Twinkle 1.6s ease-in-out infinite}
+.st-b{transform-origin:85px 15px;animation:s5Twinkle 1.6s ease-in-out .5s infinite}
+/* SCENE 06 · 开车兜风 */
+.s6-ride{animation:s6Bob 1.15s ease-in-out infinite}
+.s6-scarf{transform-origin:38px 54px;transform-box:view-box;animation:s6Flutter 1.3s ease-in-out infinite}
+.s6-lamp{animation:s6Lamp 1.7s ease-in-out infinite}
+.s6-lamp.l2{animation-delay:.85s}
+.s6-road{animation:s6Road .8s linear infinite}
+.s6-speed{transform-box:view-box;animation:s6Speed .9s ease-in-out infinite}
+.s6-speed.sp2{animation-delay:.45s}
 
 /* =====================================================================
    4. 开场 / 四行电影字幕 / 弹幕
@@ -290,6 +323,12 @@ body{
 @keyframes s5Chew{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 @keyframes s5Mouth{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.8)}}
 @keyframes s5Twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+@keyframes s4Moon{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes s6Bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1px)}}
+@keyframes s6Flutter{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-7deg)}}
+@keyframes s6Lamp{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes s6Road{to{stroke-dashoffset:-24}}
+@keyframes s6Speed{0%{opacity:0;transform:translateX(2.5px)}40%{opacity:.6}100%{opacity:0;transform:translateX(-4.5px)}}
 .video-layer{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
   background:rgba(6,9,18,.92);-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);
   opacity:0;pointer-events:none;transition:opacity .7s ease;
@@ -403,185 +442,329 @@ body.is-video .stage,body.is-video .fx,body.is-video .grain{filter:brightness(.3
       <div class="theater__ring"></div>
                                           <svg viewBox="0 0 100 100" aria-hidden="true">
         <defs>
-          <linearGradient id="gPigBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#F4A28C" stop-opacity=".34"/>
-            <stop offset="1" stop-color="#F4A28C" stop-opacity=".14"/>
+          <linearGradient id="gHead" gradientUnits="userSpaceOnUse" x1="34" y1="14" x2="70" y2="54">
+            <stop offset="0" stop-color="#80596a"/><stop offset=".5" stop-color="#5c3e4c"/><stop offset="1" stop-color="#3b2733"/>
           </linearGradient>
+          <linearGradient id="gBody" gradientUnits="userSpaceOnUse" x1="28" y1="50" x2="76" y2="92">
+            <stop offset="0" stop-color="#6d4a58"/><stop offset=".55" stop-color="#4a3442"/><stop offset="1" stop-color="#2c1e29"/>
+          </linearGradient>
+          <linearGradient id="gEar" gradientUnits="userSpaceOnUse" x1="34" y1="7" x2="70" y2="22">
+            <stop offset="0" stop-color="#90606b"/><stop offset="1" stop-color="#4a323e"/>
+          </linearGradient>
+          <radialGradient id="gSnout" gradientUnits="userSpaceOnUse" cx="46" cy="36.4" r="13.5">
+            <stop offset="0" stop-color="#FFE5D6"/><stop offset=".62" stop-color="#F5B9A8"/><stop offset="1" stop-color="#DE9288"/>
+          </radialGradient>
+          <radialGradient id="gEye" cx=".42" cy=".36" r=".72">
+            <stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#FBF3E7"/><stop offset="1" stop-color="#E6CEC2"/>
+          </radialGradient>
+          <radialGradient id="gHalo" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#F7E3AF" stop-opacity=".17"/><stop offset=".55" stop-color="#F4A28C" stop-opacity=".06"/><stop offset="1" stop-color="#F4A28C" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gCoat" gradientUnits="userSpaceOnUse" x1="28" y1="54" x2="74" y2="92">
+            <stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#DCD4CB"/>
+          </linearGradient>
+          <linearGradient id="gFlame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#F4A28C"/>
+          </linearGradient>
+          <radialGradient id="gScreen" cx=".5" cy=".5" r=".55">
+            <stop offset="0" stop-color="#F7E3AF" stop-opacity=".68"/><stop offset="1" stop-color="#F7E3AF" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gLamp" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#FFF7DC"/><stop offset=".45" stop-color="#F7E3AF" stop-opacity=".8"/><stop offset="1" stop-color="#F7E3AF" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gMeat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F7B39C"/><stop offset="1" stop-color="#C96F5E"/>
+          </linearGradient>
+          <linearGradient id="gCar" gradientUnits="userSpaceOnUse" x1="0" y1="69" x2="0" y2="92">
+            <stop offset="0" stop-color="#FAB79F"/><stop offset=".55" stop-color="#EF9C86"/><stop offset="1" stop-color="#C86E5F"/>
+          </linearGradient>
+          <linearGradient id="gScarf" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F9C0AA"/><stop offset="1" stop-color="#E27D68"/>
+          </linearGradient>
+          <mask id="mCrescent" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <rect width="100" height="100" fill="#fff"/><circle cx="21.6" cy="7.4" r="6.6"/>
+          </mask>
         </defs>
         <!-- 统一 IP：大凸眼 / 大鼻头 / 短垂耳 / 梨形完整身躯 / 短腿大脚 / 卷尾 -->
 
         <g class="pig-scene" data-scene="0">
-          <path class="ln body-fill" d="M39 51C31 55 26 62 26 71C26 83 31 90 40 90H62C71 90 76 83 76 71C76 62 71 55 63 51Z"/>
-          <path class="ln tail" d="M75 79c5-1 7 2 6 5c-1 3-4 3-5 1"/>
-          <path class="ln" d="M37 88v5M63 88v5"/>
-          <path class="hoof" d="M31.5 94.5h10M58.5 94.5h10"/>
-          <path class="ln ear-fill" d="M42 19C39 15.5 36 12 35 9.2C36 8 38.4 9 40 11C42 13.4 44.8 16.8 47 20Z"/>
-          <path class="ln ear-fill" d="M62 19C65 15.5 68 12 69 9.2C68 8 65.6 9 64 11C62 13.4 59.2 16.8 57 20Z"/>
-          <circle class="head-fill" cx="52" cy="34" r="19.5"/>
-          <path class="ln" d="M44.5 52A19.5 19.5 0 1 1 59.5 52"/>
-          <circle class="eye" cx="45" cy="27.5" r="8"/><circle class="eye" cx="61" cy="26.5" r="8"/>
-          <circle class="pupil" cx="45" cy="30.4" r="2.9"/>
-          <circle class="pupil" cx="61" cy="29.4" r="2.9"/>
-          <circle class="glint" cx="44.2" cy="28.799999999999997" r=".9"/>
-          <circle class="glint" cx="60.2" cy="27.799999999999997" r=".9"/>
-          <ellipse class="ln snout-fill" cx="49" cy="39" rx="10.5" ry="7.2"/>
-          <ellipse class="nostril" cx="45.4" cy="39" rx="2.3" ry="2.7"/><ellipse class="nostril" cx="52.6" cy="39" rx="2.3" ry="2.7"/>
-          <path class="ln mouth" d="M47 50.6q4 3.2 8 0"/>
-<path class="ln" d="M73 54C77 60 79 66 79 72"/><circle class="hoof-dot" cx="79" cy="73" r="2.2"/>
+          <circle cx="50" cy="50" r="47" fill="url(#gHalo)"/>
+          <ellipse class="sc-shadow" cx="52" cy="96.2" rx="23" ry="3.4"/>
+          <path class="ln body-fill" d="M39 51.5C31 55 26 62.5 26.5 72C27 83 33 91 42 91H62C71 91 77 83 77.5 72C78 62.5 73 55 65 51.5Z"/>
+          <path class="belly-shine" d="M36.6 62.2C33.6 67.2 33.1 73.2 34.1 78.2C35.1 83.2 38.1 86.6 42.1 88.7C38.6 84.1 37.1 79.1 37.6 73.1C38.1 68.1 39.9 64.2 42.1 60.6Z"/>
+          <path class="ln" d="M37.6 89.6V94"/><path class="ln" d="M66.4 89.6V94"/>
+          <path class="hoof" d="M32.6 95.4H41.8"/><path class="hoof" d="M62.2 95.4H71.4"/>
+          <path class="ln tail" d="M76.8 78.6c4.6-.6 7 2.4 5.8 5.5c-1 2.5-4.1 2.4-4.9 .7"/>
+          <path class="ln ear-fill" d="M41.2 20.2C37.4 15.8 34.4 11.8 33.4 8.6C33.8 7.4 35.8 7.2 37.4 8.4C40 10.2 43.6 14.8 46.4 20.8Z"/>
+          <path class="ln ear-fill" d="M62.8 20.2C66.6 15.8 69.6 11.8 70.6 8.6C70.2 7.4 68.2 7.2 66.6 8.4C64 10.2 60.4 14.8 57.6 20.8Z"/>
+          <path class="inner-ear" d="M36.4 10.8C37.4 13.4 39.2 16.2 41.4 18.4C39 15.4 37.6 12.8 37 10.6Z"/>
+          <path class="inner-ear" d="M67.6 10.8C66.6 13.4 64.8 16.2 62.6 18.4C65 15.4 66.4 12.8 67 10.6Z"/>
+          <circle class="ln head-fill" cx="52" cy="33.5" r="19.5"/>
+          <path class="head-shine" d="M37 27.6C39.4 19.2 46.8 14.3 55 14.7C46.4 16.9 41.6 21.6 39 29.4Z"/>
+          <ellipse class="eye" cx="44.6" cy="28.4" rx="7.6" ry="8.1"/>
+          <ellipse class="eye" cx="60.4" cy="27.4" rx="7.6" ry="8.1"/>
+          <circle class="pupil" cx="46.4" cy="30.1" r="3.1"/><circle class="pupil" cx="62.2" cy="29.1" r="3.1"/>
+          <circle class="glint" cx="45.2" cy="28.5" r="1.2"/><circle class="glint sm" cx="47.6" cy="31.6" r=".55"/>
+          <circle class="glint" cx="61" cy="27.5" r="1.2"/><circle class="glint sm" cx="63.4" cy="30.6" r=".55"/>
+          <ellipse class="blush" cx="39" cy="43.4" rx="4.2" ry="2.5"/><ellipse class="blush" cx="65.4" cy="42.4" rx="4.2" ry="2.5"/>
+          <ellipse class="ln snout-fill" cx="49.5" cy="39.6" rx="10.8" ry="7.4"/>
+          <path class="snout-shine" d="M41.8 35.5C44 33.8 47.6 33.4 51 33.9"/>
+          <ellipse class="nostril" cx="45.6" cy="39.8" rx="2.2" ry="2.7"/><ellipse class="nostril" cx="53.4" cy="39.8" rx="2.2" ry="2.7"/>
+          <path class="ln mouth" d="M46.8 50.4C48.6 52.9 52.2 52.9 54.2 50.4"/>
           <g class="s1-arm">
-            <path class="ln" d="M33 53C28 48 24 44 22 40"/>
-            <circle class="hoof-dot" cx="22" cy="40" r="2.2"/>
-            <path class="ln" d="M22 40L18 29"/>
-            <ellipse class="ln" cx="16.5" cy="21" rx="5.4" ry="7.2" transform="rotate(-14 16.5 21)"/>
-            <path class="ln faint" d="M14.2 15.4v11M16.5 13.4v15M18.8 15.4v11M11.4 21h10.2"/>
+            <path class="ln" d="M34 53.6C30 49.6 26.4 44.8 24.2 41.4"/>
+            <circle class="hoof-dot" cx="24.2" cy="41.2" r="2.3"/>
+            <path class="ln" d="M24.2 41L19.4 29.6"/>
+            <g transform="rotate(-16 16.6 20.6)">
+              <ellipse class="rack-fill" cx="16.6" cy="20.6" rx="5.2" ry="7.4"/>
+              <ellipse class="ln" cx="16.6" cy="20.6" rx="5.2" ry="7.4"/>
+              <path class="rack-str" d="M16.6 13.4V27.8M13.2 16.2L20 25M13.2 25L20 16.2M13.6 20.6H19.6"/>
+            </g>
+            <path class="ln" d="M13.5 10.2C15.6 5.6 20.4 3.6 25.4 4.2" opacity=".45"/>
           </g>
           <g class="s1-shuttle">
-            <path class="ln faint s1-trail" d="M16.5 8.6V5"/>
-            <path class="feather" d="M12.6 11.6L16.5 17.6L20.4 11.6L18.4 8.4H14.6Z"/>
-            <circle class="cork" cx="16.5" cy="17.8" r="1.7"/>
+            <path class="ln faint s1-trail" d="M16.6 12V4.6"/>
+            <path class="feather" d="M12.4 11.4L16.5 17.6L20.6 11.4L18.5 8.2H14.5Z"/>
+            <path class="ln" d="M16.5 9.2V16" opacity=".55"/>
+            <circle class="cork" cx="16.5" cy="17.8" r="1.8"/>
           </g>
         </g>
 
         <g class="pig-scene" data-scene="1">
-          <path class="ln body-fill" d="M39 51C31 55 26 62 26 71C26 83 31 90 40 90H62C71 90 76 83 76 71C76 62 71 55 63 51Z"/>
-          <path class="ln tail" d="M75 79c5-1 7 2 6 5c-1 3-4 3-5 1"/>
-          <path class="ln" d="M37 88v5M63 88v5"/>
-          <path class="hoof" d="M31.5 94.5h10M58.5 94.5h10"/>
-          <path class="ln ear-fill" d="M42 19C39 15.5 36 12 35 9.2C36 8 38.4 9 40 11C42 13.4 44.8 16.8 47 20Z"/>
-          <path class="ln ear-fill" d="M62 19C65 15.5 68 12 69 9.2C68 8 65.6 9 64 11C62 13.4 59.2 16.8 57 20Z"/>
-          <circle class="head-fill" cx="52" cy="34" r="19.5"/>
-          <path class="ln" d="M44.5 52A19.5 19.5 0 1 1 59.5 52"/>
-          <!-- 白大褂：袍身 + 翻领 + 门襟 + 胸口口袋 + 左袖 -->
-          <path class="coat" d="M39 54C32 57 28 63 28 71C28 83 32 91 40 91H64C72 91 76 83 76 71C76 63 72 57 65 54L59 56L52 68L45 56Z"/>
-          <path class="ln moon" d="M45 56L52 68L47 70L41 58M59 56L52 68L57 70L63 58"/>
-          <path class="ln moon faint" d="M52 68V91"/>
-          <circle class="dot moon" cx="52" cy="77" r="1.3"/><circle class="dot moon" cx="52" cy="83" r="1.3"/>
-          <path class="ln moon faint" d="M62 74h7v7h-7zM65.5 74v-3"/>
-          <path class="coat" d="M31 55C27 61 25 67 26 73L30 75C29 69 31 63 35 58Z"/>
-          <circle class="eye" cx="45" cy="27.5" r="8"/><circle class="eye" cx="61" cy="26.5" r="8"/>
-          <circle class="pupil" cx="45" cy="30.2" r="2.9"/>
-          <circle class="pupil" cx="61" cy="29.2" r="2.9"/>
-          <circle class="glint" cx="44.2" cy="28.599999999999998" r=".9"/>
-          <circle class="glint" cx="60.2" cy="27.599999999999998" r=".9"/>
-          <ellipse class="ln snout-fill" cx="49" cy="39" rx="10.5" ry="7.2"/>
-          <ellipse class="nostril" cx="45.4" cy="39" rx="2.3" ry="2.7"/><ellipse class="nostril" cx="52.6" cy="39" rx="2.3" ry="2.7"/>
-          <path class="ln mouth" d="M47 50.6q4 3.2 8 0"/>
+          <circle cx="50" cy="50" r="47" fill="url(#gHalo)"/>
+          <ellipse class="sc-shadow" cx="52" cy="96.2" rx="23" ry="3.4"/>
+          <path class="ln body-fill" d="M39 51.5C31 55 26 62.5 26.5 72C27 83 33 91 42 91H62C71 91 77 83 77.5 72C78 62.5 73 55 65 51.5Z"/>
+          <path class="ln tail" d="M76.8 78.6c4.6-.6 7 2.4 5.8 5.5c-1 2.5-4.1 2.4-4.9 .7"/>
+          <path class="ln" d="M37.6 89.6V94"/><path class="ln" d="M66.4 89.6V94"/>
+          <path class="hoof" d="M32.6 95.4H41.8"/><path class="hoof" d="M62.2 95.4H71.4"/>
+          <!-- 白大褂：袍身 + 翻领 + 门襟 + 口袋 + 袖 -->
+          <path class="coat" d="M39.5 51.8C32 55.4 27 63 27.5 72.4C28 83.4 34 91.2 43 91.2H61C70 91.2 76 83.4 76.5 72.4C77 63 72 55.4 64.5 51.8L58.8 54.6L52 66.2L45.2 54.6Z"/>
+          <path class="lapel" d="M45.2 54.6L52 66.2L47.8 69.4L41.2 57.2Z"/>
+          <path class="lapel" d="M58.8 54.6L52 66.2L56.2 69.4L62.8 57.2Z"/>
+          <path class="ln faint" d="M52 66.2V91"/>
+          <circle class="btn" cx="52" cy="72.6" r="1.15"/><circle class="btn" cx="52" cy="79" r="1.15"/><circle class="btn" cx="52" cy="85.4" r="1.15"/>
+          <path class="ln faint" d="M62.4 72.6H70.4V80.4H62.4Z"/>
+          <path class="coral" d="M67.6 72.6V67.8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <path class="coat" d="M31.4 55.2C27.6 61 25.6 67 26.4 73.4L30.6 75C29.8 69.2 31.6 63.6 35.6 58.4Z"/>
+          <path class="ln ear-fill" d="M41.2 20.2C37.4 15.8 34.4 11.8 33.4 8.6C33.8 7.4 35.8 7.2 37.4 8.4C40 10.2 43.6 14.8 46.4 20.8Z"/>
+          <path class="ln ear-fill" d="M62.8 20.2C66.6 15.8 69.6 11.8 70.6 8.6C70.2 7.4 68.2 7.2 66.6 8.4C64 10.2 60.4 14.8 57.6 20.8Z"/>
+          <path class="inner-ear" d="M36.4 10.8C37.4 13.4 39.2 16.2 41.4 18.4C39 15.4 37.6 12.8 37 10.6Z"/>
+          <path class="inner-ear" d="M67.6 10.8C66.6 13.4 64.8 16.2 62.6 18.4C65 15.4 66.4 12.8 67 10.6Z"/>
+          <circle class="ln head-fill" cx="52" cy="33.5" r="19.5"/>
+          <path class="head-shine" d="M37 27.6C39.4 19.2 46.8 14.3 55 14.7C46.4 16.9 41.6 21.6 39 29.4Z"/>
+          <ellipse class="eye" cx="44.6" cy="28.4" rx="7.6" ry="8.1"/>
+          <ellipse class="eye" cx="60.4" cy="27.4" rx="7.6" ry="8.1"/>
+          <circle class="pupil" cx="46.6" cy="29.6" r="3.1"/><circle class="pupil" cx="62.4" cy="28.6" r="3.1"/>
+          <circle class="glint" cx="45.4" cy="28" r="1.2"/><circle class="glint sm" cx="47.8" cy="31.1" r=".55"/>
+          <circle class="glint" cx="61.2" cy="27" r="1.2"/><circle class="glint sm" cx="63.6" cy="30.1" r=".55"/>
+          <ellipse class="blush" cx="39" cy="43.4" rx="4.2" ry="2.5"/><ellipse class="blush" cx="65.4" cy="42.4" rx="4.2" ry="2.5"/>
+          <ellipse class="ln snout-fill" cx="49.5" cy="39.6" rx="10.8" ry="7.4"/>
+          <path class="snout-shine" d="M41.8 35.5C44 33.8 47.6 33.4 51 33.9"/>
+          <ellipse class="nostril" cx="45.6" cy="39.8" rx="2.2" ry="2.7"/><ellipse class="nostril" cx="53.4" cy="39.8" rx="2.2" ry="2.7"/>
+          <path class="ln mouth" d="M46.8 50.4C48.6 52.9 52.2 52.9 54.2 50.4"/>
           <!-- 圆框护目镜 -->
           <g class="s2-goggles">
-            <circle class="ln lav" cx="45" cy="29" r="9.4"/><circle class="ln lav" cx="61" cy="28" r="9.4"/>
-            <path class="ln lav" d="M53.6 28.6h-.8"/>
-            <path class="ln lav faint" d="M35.6 27L32 26.2M70.4 26L74 25.2"/>
-            <path class="ln lav faint" d="M40.4 24.6l2.4-1.6M56.4 23.6l2.4-1.6"/>
+            <circle class="ln lav" cx="44.6" cy="28.6" r="9.6" fill="#C5B4E3" fill-opacity=".1"/>
+            <circle class="ln lav" cx="60.4" cy="27.6" r="9.6" fill="#C5B4E3" fill-opacity=".1"/>
+            <path class="ln lav" d="M53.6 27.8q-1.4-1.2-2.8 1.2"/>
+            <path class="ln lav faint" d="M35 26.4L31.6 25.6M70 25.4L73.4 24.6"/>
+            <path class="glass-shine" d="M38.8 23.6L42.2 21.6M54.6 22.6L58 20.6"/>
           </g>
           <!-- 举起三角烧瓶（右手） -->
           <g class="s2-arm">
-            <path class="ln" d="M72 53C78 47 82 43 84 39"/>
-            <path class="ln moon" d="M72 53C76 49 79 45 80 41"/>
-            <circle class="hoof-dot" cx="84" cy="39" r="2.2"/>
+            <path class="ln" d="M70 55.6C75.6 51.6 79.6 47 82 42.8"/>
+            <path class="coat" d="M67.6 55.6C72.4 55.4 76.4 58.4 78.4 63.4L73.4 65.2C71.8 61.4 69 58.6 65.4 57Z"/>
+            <circle class="hoof-dot" cx="82.4" cy="42.6" r="2.2"/>
             <g class="s2-flask">
-              <path class="s2-liquid" fill="#F4A28C" fill-opacity=".55" d="M79 38L76.5 45q-1 4 3 4h7q4 0 3-4L87 38Z"/>
-              <path class="ln moon" d="M80 32h6M83 32L76.5 45q-1 4 3 4h7q4 0 3-4L86 32"/>
-              <circle class="dot moon bubble b1" cx="81" cy="41" r="1"/>
-              <circle class="dot moon bubble b2" cx="84" cy="43" r=".85"/>
-              <circle class="dot moon bubble b3" cx="79.4" cy="44" r=".7"/>
+              <path class="s2-liquid flask-liquid" d="M78.6 40.4L76.6 45.6Q75.4 48.2 78.8 48.2H88.2Q91.6 48.2 90.4 45.6L88.4 40.4Z"/>
+              <path class="s2-liquid" d="M78.6 40.4Q83.5 38.8 88.4 40.4" fill="none" stroke="#FFE7A8" stroke-width=".9" stroke-opacity=".8"/>
+              <path class="ln moon" d="M80.5 31.8L76 45.2Q74.6 48.6 78.6 48.6H88.4Q92.4 48.6 91 45.2L86.5 31.8"/>
+              <path class="ln moon" d="M80.5 31.8H86.5"/>
+              <path class="glass-shine" d="M80.4 34.4L78 42.6"/>
+              <circle class="dot moon bubble b1" cx="81.2" cy="44.4" r="1.05"/>
+              <circle class="dot moon bubble b2" cx="84" cy="46.2" r=".85"/>
+              <circle class="dot moon bubble b3" cx="86.4" cy="43.8" r=".7"/>
             </g>
           </g>
-<path class="ln" d="M31 54C27 60 25 66 26 73"/><circle class="hoof-dot" cx="26" cy="74" r="2.2"/>
+          <path class="ln" d="M31.6 54.6C28 60.2 26.4 66.4 27.2 72.6"/><circle class="hoof-dot" cx="27.2" cy="73.4" r="2.2"/>
         </g>
 
         <g class="pig-scene" data-scene="2">
-          <defs><radialGradient id="gScreen"><stop offset="0" stop-color="#F7E3AF" stop-opacity=".62"/><stop offset="1" stop-color="#F7E3AF" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="50" cy="50" r="47" fill="url(#gHalo)"/>
           <!-- 云朵坐垫（在身体后面下方） -->
-          <path class="ln lav cloud-fill" d="M14 96Q10 88 22 86Q26 80 40 83Q52 79 62 84Q76 83 80 88Q90 89 88 96Z"/>
-          <path class="ln body-fill" d="M39 51C31 55 26 62 26 71C26 83 31 90 40 90H62C71 90 76 83 76 71C76 62 71 55 63 51Z"/>
-          <path class="ln tail" d="M75 79c5-1 7 2 6 5c-1 3-4 3-5 1"/>
-          <path class="ln" d="M37 88v5M63 88v5"/>
-          <path class="hoof" d="M31.5 94.5h10M58.5 94.5h10"/>
-          <g class="s3-ear"><path class="ln ear-fill" d="M42 19C37 15 33 11 32 7C33.5 5.6 36.2 6.6 38.2 8.6C40.4 10.8 44.4 15.4 47 20Z"/></g>
-          <path class="ln ear-fill" d="M62 19C65 15.5 68 12 69 9.2C68 8 65.6 9 64 11C62 13.4 59.2 16.8 57 20Z"/>
-          <circle class="head-fill" cx="52" cy="34" r="19.5"/>
-          <path class="ln" d="M44.5 52A19.5 19.5 0 1 1 59.5 52"/>
-          <circle class="eye" cx="45" cy="27.5" r="8"/><circle class="eye" cx="61" cy="26.5" r="8"/>
-          <circle class="pupil" cx="47.2" cy="27.6" r="2.9"/>
-          <circle class="pupil" cx="63.2" cy="26.6" r="2.9"/>
-          <circle class="glint" cx="46.400000000000006" cy="26" r=".9"/>
-          <circle class="glint" cx="62.400000000000006" cy="25" r=".9"/>
-          <ellipse class="ln snout-fill" cx="49" cy="39" rx="10.5" ry="7.2"/>
-          <ellipse class="nostril" cx="45.4" cy="39" rx="2.3" ry="2.7"/><ellipse class="nostril" cx="52.6" cy="39" rx="2.3" ry="2.7"/>
-          <path class="ln mouth" d="M47 50.6q4 3.2 8 0"/>
+          <path class="ln lav cloud-fill" d="M13 96Q8 88 20 86.6Q23 80 38 83.2Q50 78.6 62 83.4Q76 82 81 87.6Q92 88.4 88 96Z"/>
+          <ellipse class="sc-shadow" cx="52" cy="96" rx="23" ry="3"/>
+          <path class="ln body-fill" d="M39 51.5C31 55 26 62.5 26.5 72C27 83 33 91 42 91H62C71 91 77 83 77.5 72C78 62.5 73 55 65 51.5Z"/>
+          <path class="belly-shine" d="M36.6 62.2C33.6 67.2 33.1 73.2 34.1 78.2C35.1 83.2 38.1 86.6 42.1 88.7C38.6 84.1 37.1 79.1 37.6 73.1C38.1 68.1 39.9 64.2 42.1 60.6Z"/>
+          <path class="ln tail" d="M76.8 78.6c4.6-.6 7 2.4 5.8 5.5c-1 2.5-4.1 2.4-4.9 .7"/>
+          <path class="ln" d="M37.6 89.6V94"/><path class="ln" d="M66.4 89.6V94"/>
+          <path class="hoof" d="M32.6 95.4H41.8"/><path class="hoof" d="M62.2 95.4H71.4"/>
+          <g class="s3-ear"><path class="ln ear-fill" d="M41.2 20.2C37 15.6 34 11.2 33 7.8C33.4 6.6 35.4 6.4 37 7.6C39.6 9.4 43.6 14.6 46.4 20.8Z"/></g>
+          <path class="ln ear-fill" d="M62.8 20.2C66.6 15.8 69.6 11.8 70.6 8.6C70.2 7.4 68.2 7.2 66.6 8.4C64 10.2 60.4 14.8 57.6 20.8Z"/>
+          <path class="inner-ear" d="M36.2 10C37.2 12.8 39 15.8 41.4 18.2C39 15.2 37.4 12.4 36.6 9.8Z"/>
+          <path class="inner-ear" d="M67.6 10.8C66.6 13.4 64.8 16.2 62.6 18.4C65 15.4 66.4 12.8 67 10.6Z"/>
+          <circle class="ln head-fill" cx="52" cy="33.5" r="19.5"/>
+          <path class="head-shine" d="M37 27.6C39.4 19.2 46.8 14.3 55 14.7C46.4 16.9 41.6 21.6 39 29.4Z"/>
+          <ellipse class="eye" cx="44.6" cy="28.4" rx="7.6" ry="8.1"/>
+          <ellipse class="eye" cx="60.4" cy="27.4" rx="7.6" ry="8.1"/>
+          <circle class="pupil" cx="47.8" cy="28.4" r="3.1"/><circle class="pupil" cx="63.6" cy="27.4" r="3.1"/>
+          <circle class="glint" cx="46.6" cy="26.8" r="1.2"/><circle class="glint sm" cx="49" cy="29.9" r=".55"/>
+          <circle class="glint" cx="62.4" cy="25.8" r="1.2"/><circle class="glint sm" cx="64.8" cy="28.9" r=".55"/>
+          <ellipse class="blush" cx="39" cy="43.4" rx="4.2" ry="2.5"/><ellipse class="blush" cx="65.4" cy="42.4" rx="4.2" ry="2.5"/>
+          <ellipse class="ln snout-fill" cx="49.5" cy="39.6" rx="10.8" ry="7.4"/>
+          <path class="snout-shine" d="M41.8 35.5C44 33.8 47.6 33.4 51 33.9"/>
+          <ellipse class="nostril" cx="45.6" cy="39.8" rx="2.2" ry="2.7"/><ellipse class="nostril" cx="53.4" cy="39.8" rx="2.2" ry="2.7"/>
+          <path class="ln mouth" d="M46.8 50.4C48.6 52.9 52.2 52.9 54.2 50.4"/>
+          <path class="ln" d="M31.6 54.6C28 60.2 26.4 66.4 27.2 72.6"/><circle class="hoof-dot" cx="27.2" cy="73.4" r="2.2"/>
+          <path class="ln" d="M72.4 54.6C76 60.2 77.6 66.4 76.8 72.6"/><circle class="hoof-dot" cx="76.8" cy="73.4" r="2.2"/>
           <!-- 悬浮小屏 -->
-          <ellipse class="s3-glow" cx="82" cy="22" rx="15" ry="11" fill="url(#gScreen)" stroke="none"/>
-          <path class="s3-beam" fill="#FFFDF7" fill-opacity=".06" stroke="none" d="M75 26L65 34H73L81 22Z"/>
-          <rect class="ln moon" x="74" y="14" width="18" height="12" rx="2.4"/>
-          <rect x="75.4" y="15.4" width="15.2" height="9.2" rx="1.4" fill="url(#gScreen)"/>
-          <path class="s3-play" d="M81 17.6l4.4 2.5-4.4 2.5z"/>
-<path class="ln" d="M31 54C27 60 25 66 26 73"/><circle class="hoof-dot" cx="26" cy="74" r="2.2"/>
-<path class="ln" d="M73 54C77 60 79 66 79 72"/><circle class="hoof-dot" cx="79" cy="73" r="2.2"/>
+          <ellipse class="s3-glow" cx="84" cy="20" rx="16.5" ry="12.5" fill="url(#gScreen)" stroke="none"/>
+          <path class="s3-beam" fill="#FFFDF7" fill-opacity=".06" stroke="none" d="M78 26L68 36H76L84 22Z"/>
+          <rect class="tv-body" x="73" y="12.4" width="22" height="15.4" rx="3.2" stroke="var(--gold)" stroke-width="1.6"/>
+          <rect x="74.8" y="14.2" width="18.4" height="11.8" rx="1.8" fill="url(#gScreen)"/>
+          <path class="s3-play" d="M80.8 16.8L86.4 20.2L80.8 23.6Z"/>
         </g>
 
         <g class="pig-scene" data-scene="3">
-          <mask id="mCrescent" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
-            <rect width="100" height="100" fill="#fff"/><circle cx="24" cy="6" r="7"/></mask>
-          <circle cx="20" cy="11" r="7" fill="#F7E3AF" fill-opacity=".9" mask="url(#mCrescent)"/>
+          <circle cx="50" cy="50" r="47" fill="url(#gHalo)"/>
+          <circle class="moonGlow" cx="18" cy="12" r="11" fill="url(#gHalo)"/>
+          <circle cx="18" cy="12" r="6.8" fill="#F7E3AF" fill-opacity=".92" mask="url(#mCrescent)"/>
+          <path class="star4" d="M31 7.6l.7 1.9 1.9 .7-1.9 .7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" opacity=".75"/>
+          <path class="star4" d="M88 30l.6 1.6 1.6 .6-1.6 .6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" opacity=".55"/>
+          <path class="star4" d="M8.6 40l.5 1.3 1.3 .5-1.3 .5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" opacity=".45"/>
           <g class="s4-pig">
-          <path class="ln body-fill" d="M39 51C31 55 26 62 26 71C26 83 31 90 40 90H62C71 90 76 83 76 71C76 62 71 55 63 51Z"/>
-          <path class="ln tail" d="M75 79c5-1 7 2 6 5c-1 3-4 3-5 1"/>
-          <path class="ln" d="M37 88v5M63 88v5"/>
-          <path class="hoof" d="M31.5 94.5h10M58.5 94.5h10"/>
-          <path class="ln ear-fill" d="M42 19C39 15.5 36 12 35 9.2C36 8 38.4 9 40 11C42 13.4 44.8 16.8 47 20Z"/>
-          <path class="ln ear-fill" d="M62 19C65 15.5 68 12 69 9.2C68 8 65.6 9 64 11C62 13.4 59.2 16.8 57 20Z"/>
-          <circle class="head-fill" cx="52" cy="34" r="19.5"/>
-          <path class="ln" d="M44.5 52A19.5 19.5 0 1 1 59.5 52"/>
-          <path class="eye" d="M37 27.5A8 8 0 0 0 53 27.5Z"/>
-          <path class="eye" d="M53 26.5A8 8 0 0 0 69 26.5Z"/>
-          <path class="ln lid" d="M37 27.5H53M53 26.5H69"/>
-          <circle class="pupil" cx="45" cy="30.1" r="2.6"/><circle class="pupil" cx="61" cy="29.1" r="2.6"/>
-          <circle class="glint" cx="44.2" cy="28.9" r=".8"/><circle class="glint" cx="60.2" cy="27.9" r=".8"/>
-          <ellipse class="ln snout-fill" cx="49" cy="39" rx="10.5" ry="7.2"/>
-          <ellipse class="nostril" cx="45.4" cy="39" rx="2.3" ry="2.7"/><ellipse class="nostril" cx="52.6" cy="39" rx="2.3" ry="2.7"/>
-          <path class="ln mouth" d="M47 50.6q3 2.4 6 0"/>
+            <ellipse class="sc-shadow" cx="52" cy="96.2" rx="23" ry="3.4"/>
+            <path class="ln body-fill" d="M39 51.5C31 55 26 62.5 26.5 72C27 83 33 91 42 91H62C71 91 77 83 77.5 72C78 62.5 73 55 65 51.5Z"/>
+            <path class="belly-shine" d="M36.6 62.2C33.6 67.2 33.1 73.2 34.1 78.2C35.1 83.2 38.1 86.6 42.1 88.7C38.6 84.1 37.1 79.1 37.6 73.1C38.1 68.1 39.9 64.2 42.1 60.6Z"/>
+            <path class="ln tail" d="M76.8 78.6c4.6-.6 7 2.4 5.8 5.5c-1 2.5-4.1 2.4-4.9 .7"/>
+            <path class="ln" d="M37.6 89.6V94"/><path class="ln" d="M66.4 89.6V94"/>
+            <path class="hoof" d="M32.6 95.4H41.8"/><path class="hoof" d="M62.2 95.4H71.4"/>
+            <path class="ln ear-fill" d="M41.2 20.2C37.4 15.8 34.4 11.8 33.4 8.6C33.8 7.4 35.8 7.2 37.4 8.4C40 10.2 43.6 14.8 46.4 20.8Z"/>
+            <path class="ln ear-fill" d="M62.8 20.2C66.6 15.8 69.6 11.8 70.6 8.6C70.2 7.4 68.2 7.2 66.6 8.4C64 10.2 60.4 14.8 57.6 20.8Z"/>
+            <path class="inner-ear" d="M36.4 10.8C37.4 13.4 39.2 16.2 41.4 18.4C39 15.4 37.6 12.8 37 10.6Z"/>
+            <path class="inner-ear" d="M67.6 10.8C66.6 13.4 64.8 16.2 62.6 18.4C65 15.4 66.4 12.8 67 10.6Z"/>
+            <circle class="ln head-fill" cx="52" cy="33.5" r="19.5"/>
+            <path class="head-shine" d="M37 27.6C39.4 19.2 46.8 14.3 55 14.7C46.4 16.9 41.6 21.6 39 29.4Z"/>
+            <!-- 困倦的月牙眼 -->
+            <path class="ln lid" d="M37.6 26.6C41.4 32 47.8 32 51.6 26.6"/>
+            <path class="ln lid" d="M54.4 25.6C58.2 31 64.6 31 68.4 25.6"/>
+            <path class="ln faint" d="M40.4 30.6l-1 1.4M62.6 29.6l-1 1.4"/>
+            <ellipse class="blush" cx="39" cy="43.4" rx="4.2" ry="2.5"/><ellipse class="blush" cx="65.4" cy="42.4" rx="4.2" ry="2.5"/>
+            <ellipse class="ln snout-fill" cx="49.5" cy="39.6" rx="10.8" ry="7.4"/>
+            <path class="snout-shine" d="M41.8 35.5C44 33.8 47.6 33.4 51 33.9"/>
+            <ellipse class="nostril" cx="45.6" cy="39.8" rx="2.2" ry="2.7"/><ellipse class="nostril" cx="53.4" cy="39.8" rx="2.2" ry="2.7"/>
+            <path class="ln mouth" d="M47.4 50.4q2.6 1.6 5.2 0"/>
             <path class="drool" d="M54 55q1.7 3.2 0 4.8q-1.7-1.6 0-4.8"/>
-            <path class="ln" d="M73 54C78 57 81 61 81 66"/>
+            <path class="ln" d="M73 55.4C77.6 58 80.4 62 81 66.4"/>
             <g class="s4-cup">
-              <path class="ln coral" d="M75 62h11l-1.6 9h-7.8z"/>
-              <path class="ln coral" d="M86 64q4.4 0 3.5 3.3q-.9 2.6-4.1 1"/>
+              <path class="ln coral mug-fill" d="M74.8 62h11.4l-1.5 9.4h-8.4z"/>
+              <ellipse class="coffee" cx="80.5" cy="62" rx="5.7" ry="1.5"/>
+              <path class="ln coral" d="M86.2 64.2q4.6 .2 3.6 3.4q-.9 2.6-4 1.2"/>
               <path class="ln faint steam st1" d="M78 59q1.2-2.6 0-5"/>
               <path class="ln faint steam st2" d="M82 59q-1.2-2.6 0-5"/>
             </g>
-<path class="ln" d="M31 54C27 60 25 66 26 73"/><circle class="hoof-dot" cx="26" cy="74" r="2.2"/>
+            <path class="ln" d="M31.6 54.6C28 60.2 26.4 66.4 27.2 72.6"/><circle class="hoof-dot" cx="27.2" cy="73.4" r="2.2"/>
+            <circle class="hoof-dot" cx="81" cy="67.2" r="2.2"/>
           </g>
           <text class="zz z1" x="66" y="12">z</text>
           <text class="zz z2" x="72" y="5">Z</text>
         </g>
 
         <g class="pig-scene" data-scene="4">
-          <path class="ln body-fill" d="M39 51C31 55 26 62 26 71C26 83 31 90 40 90H62C71 90 76 83 76 71C76 62 71 55 63 51Z"/>
-          <path class="ln tail" d="M75 79c5-1 7 2 6 5c-1 3-4 3-5 1"/>
-          <path class="ln" d="M37 88v5M63 88v5"/>
-          <path class="hoof" d="M31.5 94.5h10M58.5 94.5h10"/>
-          <path class="ln ear-fill" d="M42 19C39 15.5 36 12 35 9.2C36 8 38.4 9 40 11C42 13.4 44.8 16.8 47 20Z"/>
-          <path class="ln ear-fill" d="M62 19C65 15.5 68 12 69 9.2C68 8 65.6 9 64 11C62 13.4 59.2 16.8 57 20Z"/>
-          <circle class="head-fill" cx="52" cy="34" r="19.5"/>
-          <path class="ln" d="M44.5 52A19.5 19.5 0 1 1 59.5 52"/>
-          <circle class="eye" cx="45" cy="27.5" r="8"/><circle class="eye" cx="61" cy="26.5" r="8"/>
-          <circle class="pupil" cx="45" cy="30.2" r="2.9"/>
-          <circle class="pupil" cx="61" cy="29.2" r="2.9"/>
-          <circle class="glint" cx="44.2" cy="28.599999999999998" r=".9"/>
-          <circle class="glint" cx="60.2" cy="27.599999999999998" r=".9"/>
-          <ellipse class="ln snout-fill s5-cheek" cx="49" cy="39" rx="10.5" ry="7.2"/>
-          <ellipse class="nostril" cx="45.4" cy="39" rx="2.3" ry="2.7"/><ellipse class="nostril" cx="52.6" cy="39" rx="2.3" ry="2.7"/>
-          <path class="ln mouth s5-mouth" d="M47 50.6q4 3.2 8 0"/>
-<path class="ln" d="M31 54C27 60 25 66 26 73"/><circle class="hoof-dot" cx="26" cy="74" r="2.2"/>
-          <path class="ln" d="M72 53C78 47 82 43 84 39"/>
-          <circle class="hoof-dot" cx="84" cy="39" r="2.2"/>
-          <path class="ln moon" d="M84 39L91 25"/>
-          <circle class="meat" cx="86" cy="35" r="2.7"/>
-          <circle class="meat" cx="88" cy="31" r="2.7"/>
-          <circle class="meat" cx="90" cy="27" r="2.7"/>
-          <path class="s5-star st-a" d="M24 30l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z"/>
-          <path class="s5-star st-b" d="M86 14l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/>
+          <circle cx="50" cy="50" r="47" fill="url(#gHalo)"/>
+          <ellipse class="sc-shadow" cx="52" cy="96.2" rx="23" ry="3.4"/>
+          <path class="ln body-fill" d="M39 51.5C31 55 26 62.5 26.5 72C27 83 33 91 42 91H62C71 91 77 83 77.5 72C78 62.5 73 55 65 51.5Z"/>
+          <path class="belly-shine" d="M36.6 62.2C33.6 67.2 33.1 73.2 34.1 78.2C35.1 83.2 38.1 86.6 42.1 88.7C38.6 84.1 37.1 79.1 37.6 73.1C38.1 68.1 39.9 64.2 42.1 60.6Z"/>
+          <path class="ln tail" d="M76.8 78.6c4.6-.6 7 2.4 5.8 5.5c-1 2.5-4.1 2.4-4.9 .7"/>
+          <path class="ln" d="M37.6 89.6V94"/><path class="ln" d="M66.4 89.6V94"/>
+          <path class="hoof" d="M32.6 95.4H41.8"/><path class="hoof" d="M62.2 95.4H71.4"/>
+          <path class="ln ear-fill" d="M41.2 20.2C37.4 15.8 34.4 11.8 33.4 8.6C33.8 7.4 35.8 7.2 37.4 8.4C40 10.2 43.6 14.8 46.4 20.8Z"/>
+          <path class="ln ear-fill" d="M62.8 20.2C66.6 15.8 69.6 11.8 70.6 8.6C70.2 7.4 68.2 7.2 66.6 8.4C64 10.2 60.4 14.8 57.6 20.8Z"/>
+          <path class="inner-ear" d="M36.4 10.8C37.4 13.4 39.2 16.2 41.4 18.4C39 15.4 37.6 12.8 37 10.6Z"/>
+          <path class="inner-ear" d="M67.6 10.8C66.6 13.4 64.8 16.2 62.6 18.4C65 15.4 66.4 12.8 67 10.6Z"/>
+          <circle class="ln head-fill" cx="52" cy="33.5" r="19.5"/>
+          <path class="head-shine" d="M37 27.6C39.4 19.2 46.8 14.3 55 14.7C46.4 16.9 41.6 21.6 39 29.4Z"/>
+          <ellipse class="eye" cx="44.6" cy="28.4" rx="7.6" ry="8.1"/>
+          <ellipse class="eye" cx="60.4" cy="27.4" rx="7.6" ry="8.1"/>
+          <circle class="pupil" cx="46.4" cy="30.1" r="3.1"/><circle class="pupil" cx="62.2" cy="29.1" r="3.1"/>
+          <circle class="glint" cx="45.2" cy="28.5" r="1.2"/><circle class="glint sm" cx="47.6" cy="31.6" r=".55"/>
+          <circle class="glint" cx="61" cy="27.5" r="1.2"/><circle class="glint sm" cx="63.4" cy="30.6" r=".55"/>
+          <ellipse class="blush" cx="39" cy="43.4" rx="4.2" ry="2.5"/><ellipse class="blush" cx="65.4" cy="42.4" rx="4.2" ry="2.5"/>
+          <ellipse class="ln snout-fill s5-cheek" cx="49.5" cy="39.6" rx="10.8" ry="7.4"/>
+          <path class="snout-shine" d="M41.8 35.5C44 33.8 47.6 33.4 51 33.9"/>
+          <ellipse class="nostril" cx="45.6" cy="39.8" rx="2.2" ry="2.7"/><ellipse class="nostril" cx="53.4" cy="39.8" rx="2.2" ry="2.7"/>
+          <path class="ln mouth s5-mouth" d="M46.8 50.4C48.6 52.9 52.2 52.9 54.2 50.4"/>
+          <path class="ln" d="M31.6 54.6C28 60.2 26.4 66.4 27.2 72.6"/><circle class="hoof-dot" cx="27.2" cy="73.4" r="2.2"/>
+          <!-- 举串右手 -->
+          <path class="ln" d="M72 53.6C77.6 48.6 81.4 44.4 83.4 40.4"/>
+          <circle class="hoof-dot" cx="83.4" cy="40.2" r="2.3"/>
+          <path class="ln moon" d="M83.8 39.4L90.8 24.8" stroke-width="1.4"/>
+          <circle class="meat" cx="85.8" cy="35.6" r="3.1"/>
+          <circle class="meat" cx="87.9" cy="31.4" r="3.1"/>
+          <circle class="meat" cx="90" cy="27.2" r="3.1"/>
+          <path class="ln faint" d="M84.4 34.4q1.4-1 2.8 0M86.6 30.2q1.4-1 2.8 0M88.7 26q1.4-1 2.8 0"/>
+          <path class="ln faint steam" d="M94 22q1.4-2.4 0-4.8"/>
+          <path class="ln faint steam st2" d="M96.4 27q-1.2-2.2 0-4.4"/>
+          <path class="s5-star st-a" d="M23.5 27l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z"/>
+          <path class="s5-star st-b" d="M85 11l.9 2.3 2.3 .9-2.3 .9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/>
+        </g>
+
+        <g class="pig-scene" data-scene="5">
+          <circle cx="50" cy="50" r="47" fill="url(#gHalo)"/>
+          <ellipse class="sc-shadow" cx="50" cy="95.4" rx="33" ry="3.6"/>
+          <path class="road s6-road" d="M4 96H96"/>
+          <path class="speed s6-speed" d="M2 71H8.4"/>
+          <path class="speed s6-speed sp2" d="M1 78H10"/>
+          <path class="speed s6-speed" d="M3 85H7.6"/>
+          <path class="speed s6-speed sp2" d="M91 73H97.4"/>
+          <path class="speed s6-speed" d="M90 80H99"/>
+          <path class="speed s6-speed sp2" d="M92.6 87H97.4"/>
+          <g class="s6-ride">
+            <!-- 小猪 -->
+            <path class="ln body-fill" d="M39 51.5C31 55 26 62.5 26.5 72C27 83 33 91 42 91H62C71 91 77 83 77.5 72C78 62.5 73 55 65 51.5Z"/>
+            <path class="ln ear-fill" d="M41.2 20.2C37.4 15.8 34.4 11.8 33.4 8.6C33.8 7.4 35.8 7.2 37.4 8.4C40 10.2 43.6 14.8 46.4 20.8Z"/>
+            <path class="ln ear-fill" d="M62.8 20.2C66.6 15.8 69.6 11.8 70.6 8.6C70.2 7.4 68.2 7.2 66.6 8.4C64 10.2 60.4 14.8 57.6 20.8Z"/>
+            <path class="inner-ear" d="M36.4 10.8C37.4 13.4 39.2 16.2 41.4 18.4C39 15.4 37.6 12.8 37 10.6Z"/>
+            <path class="inner-ear" d="M67.6 10.8C66.6 13.4 64.8 16.2 62.6 18.4C65 15.4 66.4 12.8 67 10.6Z"/>
+            <circle class="ln head-fill" cx="52" cy="33.5" r="19.5"/>
+            <path class="head-shine" d="M37 27.6C39.4 19.2 46.8 14.3 55 14.7C46.4 16.9 41.6 21.6 39 29.4Z"/>
+            <ellipse class="eye" cx="44.6" cy="28.4" rx="7.6" ry="8.1"/>
+            <ellipse class="eye" cx="60.4" cy="27.4" rx="7.6" ry="8.1"/>
+            <circle class="pupil" cx="46.4" cy="30.1" r="3.1"/><circle class="pupil" cx="62.2" cy="29.1" r="3.1"/>
+            <circle class="glint" cx="45.2" cy="28.5" r="1.2"/><circle class="glint sm" cx="47.6" cy="31.6" r=".55"/>
+            <circle class="glint" cx="61" cy="27.5" r="1.2"/><circle class="glint sm" cx="63.4" cy="30.6" r=".55"/>
+            <ellipse class="blush" cx="39" cy="43.4" rx="4.2" ry="2.5"/><ellipse class="blush" cx="65.4" cy="42.4" rx="4.2" ry="2.5"/>
+            <ellipse class="ln snout-fill" cx="49.5" cy="39.6" rx="10.8" ry="7.4"/>
+            <path class="snout-shine" d="M41.8 35.5C44 33.8 47.6 33.4 51 33.9"/>
+            <ellipse class="nostril" cx="45.6" cy="39.8" rx="2.2" ry="2.7"/><ellipse class="nostril" cx="53.4" cy="39.8" rx="2.2" ry="2.7"/>
+            <path class="ln mouth" d="M46.8 50.4C48.6 52.9 52.2 52.9 54.2 50.4"/>
+            <!-- 围巾 -->
+            <g class="s6-scarf">
+              <path class="scarf" d="M37.4 54.6C31.6 52.6 27 55 22.4 52.4C25 58 31.4 58.4 37.8 58.8Z"/>
+              <path class="scarf" d="M37.8 57.4C33.4 58.4 30 59 27.6 61C31 60.8 34.6 61 38 60.4Z" opacity=".85"/>
+            </g>
+            <path class="scarf" d="M36.4 52.4C44 58.2 60 58.2 67.6 52.4L67.2 56.8C60 62.2 44 62.2 36.8 56.8Z"/>
+            <!-- 手臂与方向盘 -->
+            <path class="ln" d="M36.8 57.4C34.8 61.4 35.4 66.4 38.6 70"/>
+            <path class="ln" d="M67.2 57.4C69.2 61.4 68.6 66.4 65.4 70"/>
+            <circle class="ln" cx="50" cy="66" r="8" stroke-width="2.2" fill="#1a1424" fill-opacity=".35"/>
+            <path class="ln" d="M50 66V58.4M50 66L43.2 63.4M50 66L56.8 63.4" stroke-width="1.6"/>
+            <circle class="hoof-dot" cx="42.4" cy="66.2" r="2.5"/>
+            <circle class="hoof-dot" cx="57.6" cy="66.2" r="2.5"/>
+            <!-- 小车 -->
+            <path class="car-body" d="M13 82C13 74 19 70 27 69.6L34 69.2C38 69 44 69 50 69C56 69 62 69 66 69.2L73 69.6C81 70 87 74 87 82V86.6C87 89.4 85 91.4 82 91.4H18C15 91.4 13 89.4 13 86.6Z"/>
+            <path class="car-shine" d="M17.6 79.4C18.6 73.6 23.4 70.6 29.4 70.4"/>
+            <circle class="lamp-outer s6-lamp" cx="23.6" cy="81.4" r="5.8"/>
+            <circle class="lamp-inner" cx="23.6" cy="81.4" r="2.7"/>
+            <circle class="lamp-outer s6-lamp l2" cx="76.4" cy="81.4" r="5.8"/>
+            <circle class="lamp-inner" cx="76.4" cy="81.4" r="2.7"/>
+            <path class="grille" d="M41.4 79.8H58.6Q60.6 79.8 60.6 81.8V84.4Q60.6 86.4 58.6 86.4H41.4Q39.4 86.4 39.4 84.4V81.8Q39.4 79.8 41.4 79.8Z"/>
+            <path class="ln faint" d="M45.2 81V85.2M50 81V85.2M54.8 81V85.2"/>
+            <path class="ln" d="M14.6 88.6H85.4" stroke-width="2.8"/>
+          </g>
         </g>
       </svg>
+
     </div>
     <div class="theater__label" id="sceneLabel">SCENE 01 · 挥拍热身</div>
   </div>
@@ -704,7 +887,7 @@ const CONFIG = {
   },
 
   pig: {
-    scenes: ['SCENE 01 · 挥拍热身', 'SCENE 02 · 风味质检中', 'SCENE 03 · 追剧模式', 'SCENE 04 · 夜猫子值班', 'SCENE 05 · 干饭时间'],
+    scenes: ['SCENE 01 · 挥拍热身', 'SCENE 02 · 风味质检中', 'SCENE 03 · 追剧模式', 'SCENE 04 · 夜猫子值班', 'SCENE 05 · 干饭时间', 'SCENE 06 · 开车兜风'],
     quips: [
       '“今日风味评估：美拉德反应香气达标，葱姜检出率为 0%”',
       '“今年的菌也请继续争气（四级必过版）”',
@@ -712,6 +895,7 @@ const CONFIG = {
       '“Never gonna give you up（但这次不放视频了）”',
       '“夜猫子专属放映，熬夜抢课次次欧皇”',
       '“广东属南半球，所以今天过生日很合理”',
+      '“副驾专座一直留着，今天不赶路，兜风去”',
     ],
   },
 
