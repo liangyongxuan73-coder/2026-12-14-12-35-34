@@ -351,9 +351,10 @@ body{
   color:rgba(255,253,247,.88);font:500 10px/1 var(--sans);letter-spacing:.13em;cursor:pointer;
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .25s,transform .25s}
 .video-layer__close:active{transform:scale(.96);opacity:.8}
-.video-layer__hint{position:absolute;z-index:6;bottom:calc(env(safe-area-inset-bottom) + 26px);left:50%;transform:translateX(-50%);
-  padding:9px 15px;border-radius:999px;border:1px solid rgba(247,227,175,.46);background:rgba(11,16,33,.7);
-  color:var(--gold);font:500 10px/1 var(--sans);letter-spacing:.16em;white-space:nowrap;cursor:pointer;
+.video-layer__hint{position:absolute;z-index:6;top:50%;left:50%;transform:translate(-50%,-50%);
+  padding:11px 18px;border-radius:999px;border:1px solid rgba(247,227,175,.55);background:rgba(11,16,33,.72);
+  color:var(--gold);font:500 11px/1 var(--sans);letter-spacing:.18em;white-space:nowrap;cursor:pointer;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   opacity:0;pointer-events:none;transition:opacity .3s ease}
 .video-layer__hint.is-on{opacity:1;pointer-events:auto}
 .video-layer__note{position:relative;z-index:6;max-width:330px;padding:20px 22px;border:1px dashed rgba(247,227,175,.32);border-radius:9px;
@@ -376,9 +377,9 @@ body.is-video .stage,body.is-video .fx,body.is-video .grain{filter:brightness(.3
     <button class="video-layer__close" id="videoClose" type="button">收起 / 返回票根</button>
   </div>
   <div class="video-layer__load" id="videoLoad">正在加载视频…</div>
-  <video class="video-layer__el" id="videoEl" playsinline webkit-playsinline="true" preload="metadata"></video>
+  <video class="video-layer__el" id="videoEl" playsinline webkit-playsinline="true" x5-playsinline="true" preload="auto"></video>
   <div class="video-layer__note" id="videoNote"></div>
-  <div class="video-layer__hint" id="videoHint">[ 轻触播放 / 开启声音 ]</div>
+  <div class="video-layer__hint" id="videoHint">[ 轻触开启声音 ]</div>
 </div>
 
 <!-- 粒子层：pool = 节点池（nodeCap 258），fxTop = 星环 / 星芒等瞬时特效 -->
@@ -922,21 +923,32 @@ const CONFIG = {
    Stage 3 · 满 20 秒自动播放的视频（按她是否点过「先婉拒一下」分两支）
    把文件路径或 https 链接填进 src 即可；留空则只显示「待配置」占位，不报错。
    ===================================================================== */
+/* =====================================================================
+   Stage 3 · 20 秒分支自动播放视频
+   · 计时起点：票根正式浮现（enterStage3 → Video.arm()）起 20s；暂停 P 冻结，继续 P 按剩余时间走，重播 R 归零重来
+   · 分支 A（婉拒路线）：在票根阶段点过「先婉拒一下」（逃跑/提示过都算）→ branch='declined' → 播视频 1
+   · 分支 B（收下路线）：没点过婉拒、直接点「收下这张票根」→ branch='accepted' → 播视频 2
+   · 兜底：20s 到点两个都没点 → 按 branch === 'declined' ? 视频1 : 视频2（未点过婉拒即默认视频 2）
+   · 素材配置位：src 填相对路径（如 assets/video1.mp4）或 https 直链；poster 可填封面图；fallback 可填备用链接。
+     两个分支现已有成片（video1 35s / video2 3:00），后续要换成新视频/新整活，改这里对应分支的 src 即可。
+   ===================================================================== */
 const VIDEO_CONFIG = {
-  delayMs: 20000,          // 票根出现后计时（暂停 P 会冻结计时）
+  delayMs: 20000,          // 票根出现后计时 20 秒（暂停 P 会冻结计时）
   fadeMs: 700,             // 浮层淡入时长
   playbackRate: 1,         // 视频播放倍速：1 = 原速（想快进可改 1.25 / 1.5）
+  /* ---- 视频 1：点了「先婉拒一下」的分支 · 20 秒后播放 ---- */
   branchA: {
     key: 'declined',       // 分支 A：点过「先婉拒一下」（逃跑/提示过都算）
     title: '视频 1 · 婉拒分支',
-    src: 'assets/video1.mp4',  // Gitee 国内直连托管（720p / 35s），不走内嵌 blob
+    src: 'assets/video1.mp4',  // 成片占位：凑企鹅短片 35s / 480p（要换新视频改这里）
     fallback: '',
     poster: '',
   },
+  /* ---- 视频 2：直接点「收下这张票根」的分支 · 20 秒后播放 ---- */
   branchB: {
     key: 'accepted',       // 分支 B：没点婉拒，直接「收下这张票根」
     title: '视频 2 · 收下分支',
-    src: 'assets/video2.mp4',  // Gitee 国内直连托管（480p / 3:00 / 7.9MB，网页上传压到 10M 内）
+    src: 'assets/video2.mp4',  // 成片占位：Go Again MV 3:00 / 360p（要换新视频改这里）
     fallback: '',
     poster: '',
   },
