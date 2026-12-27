@@ -107,9 +107,11 @@ body{
   mask:radial-gradient(farthest-side,transparent calc(100% - 1px),#000 calc(100% - 1px));
   animation:spin 28s linear infinite}
 .theater svg{position:relative;width:100%;height:100%;overflow:visible}
-.pig-scene{opacity:0;transform:scale(.9);transform-origin:50px 50px;transform-box:view-box;
-  transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1.25);pointer-events:none}
-.pig-scene.is-active{opacity:1;transform:scale(1);filter:drop-shadow(0 0 3px rgba(247,227,175,.45)) drop-shadow(0 0 11px rgba(244,162,140,.16))}
+/* 换镜：旧场景先出（.16s），新场景延迟 .1s 再进（.36s）——不叠影，先动后文 */
+.pig-scene{opacity:0;transform:scale(.94);transform-origin:50px 50px;transform-box:view-box;
+  transition:opacity .16s ease,transform .16s ease;pointer-events:none}
+.pig-scene.is-active{opacity:1;transform:scale(1);filter:drop-shadow(0 0 3px rgba(247,227,175,.45)) drop-shadow(0 0 11px rgba(244,162,140,.16));
+  transition:opacity .36s ease .1s,transform .4s cubic-bezier(.2,.9,.3,1.25) .1s}
 .pig-scene:not(.is-active) *{animation-play-state:paused}
 .theater.pop svg{animation:theaterPop .45s cubic-bezier(.2,1.5,.4,1)}
 /* 线性发光笔触 + IP 特征（松垂耳 / 大凸眼 / 大鼻头 / 短爪）—— 2.0 画风：渐变体积 + 高光 + 腮红 + 落地影 */
@@ -909,7 +911,8 @@ const CONFIG = {
     ],
   },
 
-  timing: { firstLine: 700, lineGap: 3200, ticketAfter: 3600, quipMs: 2500 },
+  /* lineGaps：每句与上一句的间隔（全踩 0.5s 拍：5/6/7 拍）；短句短、长句长 */
+  timing: { firstLine: 750, lineGaps: [2500, 3000, 3500], ticketAfter: 4000, quipMs: 2500 },
 };
 
 /* =====================================================================
@@ -920,7 +923,7 @@ const CONFIG = {
    把文件路径或 https 链接填进 src 即可；留空则只显示「待配置」占位，不报错。
    ===================================================================== */
 const VIDEO_CONFIG = {
-  delayMs: 20000,          // 票根出现后计时（暂停 P 会冻结计时）
+  delayMs: 12000,          // 票根出现后计时（暂停 P 会冻结计时；12s = 24 拍，票根/历法看完刚好接上）
   fadeMs: 700,             // 浮层淡入时长
   playbackRate: 1,         // 视频播放倍速：1 = 原速（想快进可改 1.25 / 1.5）
   branchA: {
@@ -2198,10 +2201,16 @@ function startShow() {
   setTimeout(() => { if (Song.prefetch) Song.prefetch(); }, 1200);
   setTimeout(() => { if (Video.prefill) Video.prefill(); }, 1500);
   setScene(0);
-  schedule(0.7, () => spawnPigConstellation(window.innerWidth / 2, window.innerHeight * 0.42, {}));
+  schedule(0.75, () => spawnPigConstellation(window.innerWidth / 2, window.innerHeight * 0.42, {}));
   const T = CONFIG.timing;
-  CONFIG.copy.lines.forEach((_, i) => schedule((T.firstLine + i * T.lineGap) / 1000, () => { showLine(i); setScene(i); }));
-  schedule((T.firstLine + (CONFIG.copy.lines.length - 1) * T.lineGap + T.ticketAfter) / 1000, enterStage3);
+  /* 拍点表：L1 0.75s 起，之后按 lineGaps 逐句累加（2.5 / 3.0 / 3.5s，全踩 0.5s 拍） */
+  const at = [T.firstLine / 1000];
+  for (let i = 1; i < CONFIG.copy.lines.length; i++) at.push(at[i - 1] + (((T.lineGaps && T.lineGaps[i - 1]) || 3200) / 1000));
+  CONFIG.copy.lines.forEach((_, i) => {
+    schedule(at[i] - 0.25, () => setScene(i));   // 画面先动半拍，文字后跟
+    schedule(at[i], () => showLine(i));
+  });
+  schedule(at[CONFIG.copy.lines.length - 1] + T.ticketAfter / 1000, enterStage3);
   // 开场小礼花
   const r = theaterEl.getBoundingClientRect();
   spawnSparkle(r.left + r.width / 2, r.top + r.height / 2, 18, 'gold');
